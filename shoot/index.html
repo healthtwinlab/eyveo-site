@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<title>EYVEO Съёмка</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f1115;color:#f2f2f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer}
+.scr{display:none;min-height:100%;padding:16px 16px 28px}
+.scr.on{display:block}
+h1{font-size:22px;margin:6px 0 4px}
+h2{font-size:18px;margin:18px 0 8px;color:#9fe870}
+.sub{color:#a9adb5;font-size:14px;line-height:1.4}
+.prog{height:6px;background:#262a31;border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;background:#9fe870;width:0}
+.item{display:flex;gap:10px;align-items:center;background:#1a1d23;border-radius:12px;padding:12px;margin:6px 0}
+.item .n{width:28px;height:28px;border-radius:50%;background:#262a31;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.item.done .n{background:#9fe870;color:#0f1115}
+.item .t{flex:1;font-size:15px;line-height:1.3}
+.item .t small{display:block;color:#a9adb5;font-size:12px}
+.big{display:block;width:100%;padding:18px;font-size:20px;font-weight:700;background:#9fe870;color:#0f1115;margin-top:12px}
+.sec{display:block;width:100%;padding:14px;font-size:16px;background:#262a31;color:#f2f2f2;margin-top:10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#cam{position:fixed;inset:0;display:none;background:#000}
+#cam.on{display:block}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;left:8%;right:8%;top:5%;bottom:5%;border:2px dashed rgba(159,232,112,.55);border-radius:16px;pointer-events:none}
+.guide:before,.guide:after{content:"";position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.35)}
+.guide:before{top:6%}.guide:after{bottom:6%}
+.hud{position:absolute;left:0;right:0;top:0;padding:14px 16px;background:linear-gradient(#000c,#0000)}
+.hud b{font-size:20px;display:block}
+.hud span{font-size:15px;color:#ffd166;display:block;margin-top:2px}
+.hud em{font-style:normal;font-size:13px;color:#cfd3da;display:block;margin-top:4px}
+.mid{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:110px;font-weight:800;text-shadow:0 4px 20px #000}
+.rec{position:absolute;top:14px;right:16px;background:#e5484d;color:#fff;border-radius:20px;padding:6px 12px;font-weight:700;display:none}
+.rec.on{display:block;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.5}}
+.bot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 22px;background:linear-gradient(#0000,#000d)}
+.bot .row button{padding:16px;font-size:17px;font-weight:700}
+.hint{font-size:13px;color:#cfd3da;margin-bottom:8px;text-align:center}
+.files{margin-bottom:8px;text-align:center;font-size:13px}
+.files a{display:block;color:#9fe870;padding:6px 0;word-break:break-all}
+label{display:block;font-size:14px;color:#a9adb5;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#1a1d23;color:#f2f2f2;font-size:16px}
+.ok{color:#9fe870}.warn{color:#ffd166}
+</style>
+</head>
+<body>
+
+<!-- Главный экран -->
+<section class="scr on" id="home">
+  <h1>EYVEO · Съёмка</h1>
+  <p class="sub">Поставь телефон на штатив. Приложение само скажет голосом, что делать, отсчитает время, снимет и сохранит видео с понятным названием.</p>
+  <h2>Что снимаем</h2>
+  <div id="sets"></div>
+  <h2>Как это работает</h2>
+  <p class="sub">1. Выбери набор, потом упражнение.<br>2. Поставь телефон, как написано, и проверь кадр: ты целиком внутри зелёной рамки.<br>3. Нажми «Готов». Будет 10 секунд, чтобы встать на место.<br>4. Делай то, что говорит голос. Телефон снимет обе ошибки подряд с паузой.<br>5. Видео сохраняются в «Загрузки» на телефоне. Потом перекинь их на ноутбук в папку «evision ошибки».<br>Если Chrome спросит «Разрешить скачивание нескольких файлов?» — нажми «Разрешить».</p>
+  <button class="sec" id="btnSettings">Настройки</button>
+</section>
+
+<!-- Список упражнений набора -->
+<section class="scr" id="list">
+  <h1 id="lTitle"></h1>
+  <p class="sub" id="lSub"></p>
+  <div class="prog"><i id="lProg"></i></div>
+  <p class="sub" id="lCount"></p>
+  <div id="items"></div>
+  <button class="sec" id="btnBack">← Назад</button>
+</section>
+
+<!-- Свободный образец для анимации -->
+<section class="scr" id="free">
+  <h1>Образец для анимации</h1>
+  <p class="sub">Правильная техника, 2 ракурса. Для эталонов анимации.</p>
+  <label>Упражнение</label><input id="fName" placeholder="например: Присед со штангой">
+  <label>Ракурс</label>
+  <select id="fView"><option value="front">Спереди</option><option value="side">Сбоку 90°</option><option value="d45">Спереди 45°</option></select>
+  <label>Повторов</label><input id="fReps" type="number" value="6" min="1" max="20">
+  <button class="big" id="fGo">К камере</button>
+  <button class="sec" id="fBack">← Назад</button>
+</section>
+
+<!-- Настройки -->
+<section class="scr" id="settings">
+  <h1>Настройки</h1>
+  <label>Время на один подход, секунд</label><input id="sDur" type="number" min="15" max="120">
+  <label>Время встать на место, секунд</label><input id="sLead" type="number" min="5" max="30">
+  <label>Пауза между ошибками, секунд</label><input id="sRest" type="number" min="5" max="60">
+  <label>Подсказки голосом</label>
+  <select id="sVoice"><option value="1">Включены</option><option value="0">Выключены</option></select>
+  <button class="big" id="sSave">Сохранить</button>
+  <button class="sec" id="sReset">Сбросить отметки «снято»</button>
+  <p class="sub" style="margin-top:14px" id="sInfo"></p>
+</section>
+
+<!-- Камера -->
+<div id="cam">
+  <video id="v" playsinline muted autoplay></video>
+  <div class="guide"></div>
+  <div class="hud"><b id="hEx"></b><span id="hErr"></span><em id="hPlace"></em></div>
+  <div class="rec" id="rec">● REC <span id="recT"></span></div>
+  <div class="mid" id="mid"></div>
+  <div class="bot" id="bot">
+    <div class="hint" id="hint">Проверь: ты целиком в зелёной рамке, голова и стопы между линиями.</div>
+    <div class="files" id="files"></div>
+    <div class="row"><button class="sec" id="cBack" style="margin:0">Назад</button><button class="big" id="cGo" style="margin:0">Готов</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Данные: ошибки техники (claude/46, 48; доска ERRSHOOT) ---------- */
+const SETS = {
+  home: {title:"Ошибки · Дома", sub:"≈15 мин. Лёгкий вес или без веса. Ошибку показывай мягко, при боли — стоп.", items:[
+    ["squat","Приседание","Колени внутрь","Неглубоко","Спереди 45°, на уровне пояса"],
+    ["goblet","Гоблет-присед","Колени внутрь","Корпус падает вперёд","Сбоку 45°"],
+    ["db_squat","Присед с гантелями в опущенных руках","Неглубоко","Пятки отрываются","Сбоку 45°"],
+    ["lunge","Выпады","Переднее колено внутрь","Корпус вперёд","Спереди"],
+    ["pushup","Отжимание","Таз провисает","Неполная амплитуда","Сбоку, на полу"],
+    ["knee_pushup","Отжимание с колен","Таз провисает или «домиком»","Неполная амплитуда","Сбоку, на полу"],
+    ["ohp","Жим гантелей над головой стоя","Прогиб в пояснице","Руки несинхронно","Спереди"],
+    ["lat_raise","Махи в стороны","Раскачка корпусом","Плечи к ушам","Спереди"],
+    ["curl","Сгибание рук с гантелями","Раскачка","Локти вперёд","Спереди 45°"],
+    ["hammer","Сгибание «молот»","Раскачка","Локти вперёд","Спереди 45°"],
+    ["row","Тяга гантели в наклоне","Круглая спина","Корпус рывком","Сбоку"],
+    ["rdl","Румынская тяга с гантелями","Круглая спина","Гантели далеко от ног","Сбоку"],
+    ["glute_bridge","Ягодичный мост","Таз не до прямой","Прогиб вверху","Сбоку, на полу"],
+    ["plank","Планка (20 секунд)","Таз провисает","Таз высоко","Сбоку, на полу",20],
+    ["crunch","Скручивания","Тянешь голову руками","Маленькая амплитуда","Сбоку, на полу"]
+  ]},
+  gym: {title:"Ошибки · В зале", sub:"≈10 мин. Лёгкий вес или пустой гриф.", items:[
+    ["bb_squat","Присед со штангой","Колени внутрь","Неглубоко","Сбоку 45°"],
+    ["sumo_kb","Сумо-присед с гирей","Колени внутрь","Корпус вперёд","Спереди"],
+    ["tbar_row","Тяга Т-грифа стоя","Круглая спина","Корпус рывком","Сбоку"]
+  ]},
+  user: {title:"Правильно · «как пользователь»", sub:"3 правильных подхода, телефон просто стоит рядом, как у обычного пользователя.", items:[
+    ["u_squat","Приседание — правильно","Правильная техника",null,"Телефон на полу у стены"],
+    ["u_pushup","Отжимание — правильно","Правильная техника",null,"Телефон на полу сбоку"],
+    ["u_curl","Сгибание рук — правильно","Правильная техника",null,"Телефон на скамье"]
+  ]}
+};
+const VIEW = {front:"Спереди",side:"Сбоку 90°",d45:"Спереди 45°"};
+
+/* ---------- Настройки и прогресс ---------- */
+const S = {dur:35, lead:10, rest:15, voice:1};
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+Object.assign(S, store.get("eyveo_shoot_s",{}));
+let done = store.get("eyveo_shoot_done",{});
+const $ = id => document.getElementById(id);
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+
+/* ---------- Голос ---------- */
+let ruVoice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();ruVoice=vs.find(v=>/^ru/i.test(v.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){return new Promise(r=>{
+  if(!S.voice||!("speechSynthesis" in window)){r();return}
+  const u=new SpeechSynthesisUtterance(t);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=1;
+  u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,Math.max(2500,t.length*120));
+})}
+// один звуковой контекст на всю съёмку (создаётся по нажатию — так Chrome разрешает звук)
+let actx=null;
+function beep(f=880,ms=150){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Главный экран ---------- */
+function renderHome(){
+  const box=$("sets");box.innerHTML="";
+  const add=(key,title,sub,count)=>{const d=document.createElement("div");d.className="item";
+    d.innerHTML=`<div class="n">${count}</div><div class="t">${title}<small>${sub}</small></div>`;
+    d.onclick=()=>key==="free"?show("free"):openSet(key);box.appendChild(d)};
+  for(const k of Object.keys(SETS)){const s=SETS[k],n=s.items.filter(i=>done[k+":"+i[0]]).length;
+    add(k,s.title,`Снято ${n} из ${s.items.length}`,n===s.items.length?"✓":s.items.length)}
+  add("free","Образец для анимации","Правильная техника для эталонов: любое упражнение, нужный ракурс","+");
+}
+let curSet=null;
+function openSet(k){
+  curSet=k;const s=SETS[k];$("lTitle").textContent=s.title;$("lSub").textContent=s.sub;
+  const box=$("items");box.innerHTML="";let n=0;
+  s.items.forEach((it,i)=>{const id=k+":"+it[0],ok=!!done[id];if(ok)n++;
+    const d=document.createElement("div");d.className="item"+(ok?" done":"");
+    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="t">${it[1]}<small>${it[3]?("1) "+it[2]+" · 2) "+it[3]):it[2]} · ${it[4]}</small></div>`;
+    d.onclick=()=>startCam({set:k,idx:i,code:it[0],name:it[1],errs:it[3]?[it[2],it[3]]:[it[2]],place:it[4],dur:it[5]||S.dur});
+    box.appendChild(d)});
+  $("lProg").style.width=(100*n/s.items.length)+"%";$("lCount").textContent=`Снято ${n} из ${s.items.length}`;
+  show("list");
+}
+$("btnBack").onclick=()=>{renderHome();show("home")};
+$("btnSettings").onclick=()=>{$("sDur").value=S.dur;$("sLead").value=S.lead;$("sRest").value=S.rest;$("sVoice").value=S.voice;
+  $("sInfo").innerHTML=`Камера: ${navigator.mediaDevices?'<span class="ok">доступна</span>':'<span class="warn">нет доступа — открой страницу по https в Chrome</span>'}<br>Голос: ${ruVoice?'<span class="ok">русский найден</span>':'<span class="warn">русский голос не найден — будут сигналы и надписи</span>'}<br>Запись: ${pickMime()||'<span class="warn">не поддерживается</span>'}<br>Экран не гаснет: ${"wakeLock" in navigator?'<span class="ok">да</span>':'<span class="warn">нет — увеличь время отключения экрана в настройках телефона</span>'}`;show("settings")};
+$("sSave").onclick=()=>{S.dur=+$("sDur").value||35;S.lead=+$("sLead").value||10;S.rest=+$("sRest").value||15;S.voice=+$("sVoice").value;store.set("eyveo_shoot_s",S);renderHome();show("home")};
+$("sReset").onclick=()=>{done={};store.set("eyveo_shoot_done",done);renderHome();show("home")};
+$("fBack").onclick=()=>show("home");
+$("fGo").onclick=()=>{const nm=$("fName").value.trim()||"Упражнение",vw=$("fView").value,reps=+$("fReps").value||6;
+  startCam({set:"ref",code:translit(nm)+"_"+vw,name:nm,errs:[`Правильная техника, ${reps} повторов, спокойный темп`],place:VIEW[vw]+", телефон на уровне пояса, 2–3 м",dur:Math.max(20,reps*5+5),free:true})};
+
+/* ---------- Камера и запись ---------- */
+let stream=null,job=null,busy=false,wake=null,saved=[];
+function pickMime(){if(!window.MediaRecorder)return"";for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return""}
+function clearFiles(){saved.forEach(f=>URL.revokeObjectURL(f.url));saved=[];$("files").innerHTML=""}
+async function startCam(j){
+  job=j;clearFiles();$("hEx").textContent=j.name;$("hErr").textContent=j.errs.length>1?`Ошибки: 1) ${j.errs[0]}  2) ${j.errs[1]}`:j.errs[0];
+  $("hPlace").textContent="Телефон: "+j.place+". Вертикально, 2–3 м, всё тело в кадре, свет спереди или сбоку.";
+  $("mid").textContent="";$("hint").textContent="Проверь: ты целиком в зелёной рамке, голова и стопы между линиями.";
+  $("cGo").textContent="Готов";$("cBack").textContent="Назад";
+  $("bot").style.display="";$("cam").classList.add("on");
+  try{
+    if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:"environment"},width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}}});
+    $("v").srcObject=stream;
+  }catch(e){$("hint").innerHTML='<span class="warn">Нет доступа к камере. Разреши камеру и микрофон для этой страницы в Chrome.</span>'}
+  try{wake=await navigator.wakeLock?.request("screen")}catch(e){}
+  say(`${j.name}. Поставь телефон: ${j.place}. Проверь кадр и нажми «Готов».`);
+}
+function stopCam(){$("cam").classList.remove("on");busy=false;try{speechSynthesis.cancel()}catch(e){}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}try{wake?.release()}catch(e){}wake=null;clearFiles()}
+$("cBack").onclick=()=>{if(busy){abort=true;return}stopCam();curSet&&!job.free?openSet(curSet):(renderHome(),show("home"))};
+let abort=false;
+$("cGo").onclick=async()=>{
+  if(busy||!stream)return;busy=true;abort=false;beep(1,1);clearFiles();$("cGo").style.display="none";$("cBack").textContent="Стоп";
+  $("hint").textContent="Иди на место. Телефон не трогай.";
+  try{
+    for(let k=0;k<job.errs.length&&!abort;k++){
+      const e=job.errs[k],first=k===0;
+      await say(first?`Иди на место. ${job.free?"":"Ошибка: "}${e}.`:`Отдыхай. Дальше: ${e}.`);
+      for(let s=(first?S.lead:S.rest);s>0&&!abort;s--){$("mid").textContent=s;if(s<=3){beep(660);say(String(s))}await sleep(1000)}
+      if(abort)break;
+      $("mid").textContent="";
+      const tag=job.free?"REF":(job.errs.length>1?"ERR"+(k+1):(job.set==="user"?"OK":"ERR"));
+      await record(job.dur,`${job.free?"":"Ошибка: "}${e}. Начали!`,tag,e);
+    }
+    if(!abort){if(!job.free){done[job.set+":"+job.code]=1;store.set("eyveo_shoot_done",done)}
+      await say("Готово, видео сохранено. Подойди к телефону.");$("mid").textContent="✓";}
+  }finally{busy=false;$("cGo").style.display="";$("cGo").textContent=abort?"Готов":"Снять заново";$("cBack").textContent=abort?"Назад":"К списку";
+    $("hint").textContent=abort?"Остановлено. Можно начать заново.":"Сохранено в «Загрузки». Если файла нет — нажми на его название ниже. «К списку» — следующее упражнение.";$("rec").classList.remove("on")}
+};
+async function record(sec,startPhrase,tag,errText){
+  const mime=pickMime();const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8e6}:undefined);const chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const stopped=new Promise(r=>rec.onstop=r);
+  rec.start(1000);$("rec").classList.add("on");beep(990,250);
+  await say(startPhrase);
+  const t0=Date.now();let warned=false;
+  while(!abort){const left=sec-Math.floor((Date.now()-t0)/1000);$("recT").textContent=left+" c";
+    if(left<=10&&!warned&&sec>15){warned=true;say("Ещё десять секунд")}if(left<=0)break;await sleep(250)}
+  beep(520,350);rec.stop();await stopped;$("rec").classList.remove("on");
+  if(abort)return;say("Стоп.");
+  const blob=new Blob(chunks,{type:(mime||"video/webm").split(";")[0]});
+  const ext=/mp4/.test(blob.type)?"mp4":"webm";
+  const d=new Date(),ts=`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+  const idx=job.idx!=null?p2(job.idx+1)+"_":"";
+  const fname=`${job.set}_${idx}${job.code}_${tag}_${translit(errText).slice(0,30)}_${ts}.${ext}`;
+  const url=URL.createObjectURL(blob);saved.push({url,fname});
+  const a=document.createElement("a");a.href=url;a.download=fname;a.textContent="⬇ "+fname+" ("+(blob.size/1048576).toFixed(1)+" МБ)";
+  $("files").appendChild(a);a.click(); // ссылка остаётся на экране — запасной способ сохранить вручную
+}
+function p2(n){return String(n).padStart(2,"0")}
+function translit(s){const m={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};
+  return s.toLowerCase().split("").map(c=>m[c]??c).join("").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&$("cam").classList.contains("on")){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}});
+renderHome();
+</script>
+</body>
+</html>
