@@ -43,6 +43,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 22px;background:linear-gradient(#0000,#000d)}
 .bot .row button{padding:16px;font-size:17px;font-weight:700}
 .hint{font-size:13px;color:#cfd3da;margin-bottom:8px;text-align:center}
+.orient{position:absolute;left:12px;right:12px;top:30%;background:#e5484dee;color:#fff;border-radius:14px;padding:14px;text-align:center;font-size:20px;font-weight:800}
+.orient small{display:block;font-size:13px;font-weight:400;margin-top:6px}
 .files{margin-bottom:8px;text-align:center;font-size:13px}
 .files a{display:block;color:#9fe870;padding:6px 0;word-break:break-all}
 label{display:block;font-size:14px;color:#a9adb5;margin:10px 0 4px}
@@ -59,7 +61,7 @@ input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;ba
   <h2>Что снимаем</h2>
   <div id="sets"></div>
   <h2>Как это работает</h2>
-  <p class="sub">1. Выбери набор, потом упражнение.<br>2. Поставь телефон, как написано, и проверь кадр: ты целиком внутри зелёной рамки.<br>3. Нажми «Готов». Будет 10 секунд, чтобы встать на место.<br>4. Делай то, что говорит голос. Телефон снимет обе ошибки подряд с паузой.<br>5. Видео сохраняются в «Загрузки» на телефоне. Потом перекинь их на ноутбук в папку «evision ошибки».<br>Если Chrome спросит «Разрешить скачивание нескольких файлов?» — нажми «Разрешить».</p>
+  <p class="sub">1. Выбери набор, потом упражнение.<br>2. Поставь телефон <b>вертикально</b>, как написано, и проверь кадр: ты целиком внутри зелёной рамки. У каждой ошибки — свой ракурс: если нужно, голос попросит переставить телефон и снова нажать «Готов».<br>3. Нажми «Готов». Будет 10 секунд, чтобы встать на место.<br>4. Делай то, что говорит голос. Если что-то не получилось — выбери «Только ошибку 1/2» и пересними одну.<br>5. Видео сохраняются в «Загрузки» на телефоне. Потом перекинь их на ноутбук в папку «evision ошибки».<br>Если Chrome спросит «Разрешить скачивание нескольких файлов?» — нажми «Разрешить».</p>
   <button class="sec" id="btnSettings">Настройки</button>
 </section>
 
@@ -105,42 +107,47 @@ input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;ba
   <div class="hud"><b id="hEx"></b><span id="hErr"></span><em id="hPlace"></em></div>
   <div class="rec" id="rec">● REC <span id="recT"></span></div>
   <div class="mid" id="mid"></div>
+  <div class="orient" id="orient" style="display:none">⟲ Поверни телефон ВЕРТИКАЛЬНО.<br><small>Сейчас кадр горизонтальный — ты занимаешь только половину высоты, камера хуже видит суставы.</small></div>
   <div class="bot" id="bot">
     <div class="hint" id="hint">Проверь: ты целиком в зелёной рамке, голова и стопы между линиями.</div>
     <div class="files" id="files"></div>
+    <select id="pick" style="margin-bottom:8px;padding:8px"><option value="all">Снять обе ошибки</option><option value="0">Только ошибку 1 (переснять)</option><option value="1">Только ошибку 2 (переснять)</option></select>
     <div class="row"><button class="sec" id="cBack" style="margin:0">Назад</button><button class="big" id="cGo" style="margin:0">Готов</button></div>
   </div>
 </div>
 
 <script>
-/* ---------- Данные: ошибки техники (claude/46, 48; доска ERRSHOOT) ---------- */
+/* ---------- Данные: ошибки техники (claude/46, 48; доска ERRSHOOT) ----------
+   [код, упражнение, ошибка 1, ошибка 2, где телефон для ошибки 1, где телефон для ошибки 2, (секунд)]
+   6.12: ракурс — по каждой ошибке: колени внутрь, руки несинхронно, плечи к ушам — спереди;
+   спина, глубина, таз, корпус, раскачка, локти — сбоку. */
 const SETS = {
   home: {title:"Ошибки · Дома", sub:"≈15 мин. Лёгкий вес или без веса. Ошибку показывай мягко, при боли — стоп.", items:[
-    ["squat","Приседание","Колени внутрь","Неглубоко","Спереди 45°, на уровне пояса"],
-    ["goblet","Гоблет-присед","Колени внутрь","Корпус падает вперёд","Сбоку 45°"],
-    ["db_squat","Присед с гантелями в опущенных руках","Неглубоко","Пятки отрываются","Сбоку 45°"],
-    ["lunge","Выпады","Переднее колено внутрь","Корпус вперёд","Спереди"],
-    ["pushup","Отжимание","Таз провисает","Неполная амплитуда","Сбоку, на полу"],
-    ["knee_pushup","Отжимание с колен","Таз провисает или «домиком»","Неполная амплитуда","Сбоку, на полу"],
-    ["ohp","Жим гантелей над головой стоя","Прогиб в пояснице","Руки несинхронно","Спереди"],
-    ["lat_raise","Махи в стороны","Раскачка корпусом","Плечи к ушам","Спереди"],
-    ["curl","Сгибание рук с гантелями","Раскачка","Локти вперёд","Спереди 45°"],
-    ["hammer","Сгибание «молот»","Раскачка","Локти вперёд","Спереди 45°"],
-    ["row","Тяга гантели в наклоне","Круглая спина","Корпус рывком","Сбоку"],
-    ["rdl","Румынская тяга с гантелями","Круглая спина","Гантели далеко от ног","Сбоку"],
-    ["glute_bridge","Ягодичный мост","Таз не до прямой","Прогиб вверху","Сбоку, на полу"],
-    ["plank","Планка (20 секунд)","Таз провисает","Таз высоко","Сбоку, на полу",20],
-    ["crunch","Скручивания","Тянешь голову руками","Маленькая амплитуда","Сбоку, на полу"]
+    ["squat","Приседание","Колени внутрь","Неглубоко","Спереди, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["goblet","Гоблет-присед","Колени внутрь","Корпус падает вперёд","Спереди, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["db_squat","Присед с гантелями в опущенных руках","Неглубоко","Пятки отрываются","Сбоку 90°, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["lunge","Выпады","Переднее колено внутрь","Корпус вперёд","Спереди, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["pushup","Отжимание","Таз провисает","Неполная амплитуда","Сбоку 90°, на полу","Сбоку 90°, на полу"],
+    ["knee_pushup","Отжимание с колен","Таз провисает или «домиком»","Неполная амплитуда","Сбоку 90°, на полу","Сбоку 90°, на полу"],
+    ["ohp","Жим гантелей над головой стоя","Прогиб в пояснице","Руки несинхронно","Сбоку 90°, на уровне пояса","Спереди, на уровне пояса"],
+    ["lat_raise","Махи в стороны","Раскачка корпусом","Плечи к ушам","Сбоку 90°, на уровне пояса","Спереди, на уровне пояса"],
+    ["curl","Сгибание рук с гантелями","Раскачка","Локти вперёд","Сбоку 90°, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["hammer","Сгибание «молот»","Раскачка","Локти вперёд","Сбоку 90°, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["row","Тяга гантели в наклоне","Круглая спина","Корпус рывком","Сбоку 90°, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["rdl","Румынская тяга с гантелями","Круглая спина","Гантели далеко от ног","Сбоку 90°, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["glute_bridge","Ягодичный мост","Таз не до прямой","Прогиб вверху","Сбоку 90°, на полу","Сбоку 90°, на полу"],
+    ["plank","Планка (20 секунд)","Таз провисает","Таз высоко","Сбоку 90°, на полу","Сбоку 90°, на полу",20],
+    ["crunch","Скручивания","Тянешь голову руками","Маленькая амплитуда","Сбоку 90°, на полу","Сбоку 90°, на полу"]
   ]},
   gym: {title:"Ошибки · В зале", sub:"≈10 мин. Лёгкий вес или пустой гриф.", items:[
-    ["bb_squat","Присед со штангой","Колени внутрь","Неглубоко","Сбоку 45°"],
-    ["sumo_kb","Сумо-присед с гирей","Колени внутрь","Корпус вперёд","Спереди"],
-    ["tbar_row","Тяга Т-грифа стоя","Круглая спина","Корпус рывком","Сбоку"]
+    ["bb_squat","Присед со штангой","Колени внутрь","Неглубоко","Спереди, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["sumo_kb","Сумо-присед с гирей","Колени внутрь","Корпус вперёд","Спереди, на уровне пояса","Сбоку 90°, на уровне пояса"],
+    ["tbar_row","Тяга Т-грифа стоя","Круглая спина","Корпус рывком","Сбоку 90°, на уровне пояса","Сбоку 90°, на уровне пояса"]
   ]},
   user: {title:"Правильно · «как пользователь»", sub:"3 правильных подхода, телефон просто стоит рядом, как у обычного пользователя.", items:[
-    ["u_squat","Приседание — правильно","Правильная техника",null,"Телефон на полу у стены"],
-    ["u_pushup","Отжимание — правильно","Правильная техника",null,"Телефон на полу сбоку"],
-    ["u_curl","Сгибание рук — правильно","Правильная техника",null,"Телефон на скамье"]
+    ["u_squat","Приседание — правильно","Правильная техника",null,"Телефон на полу у стены",null],
+    ["u_pushup","Отжимание — правильно","Правильная техника",null,"Телефон на полу сбоку",null],
+    ["u_curl","Сгибание рук — правильно","Правильная техника",null,"Телефон на скамье",null]
   ]}
 };
 const VIEW = {front:"Спереди",side:"Сбоку 90°",d45:"Спереди 45°"};
@@ -179,13 +186,14 @@ function renderHome(){
   add("free","Образец для анимации","Правильная техника для эталонов: любое упражнение, нужный ракурс","+");
 }
 let curSet=null;
+const short=p=>p.split(",")[0];
 function openSet(k){
   curSet=k;const s=SETS[k];$("lTitle").textContent=s.title;$("lSub").textContent=s.sub;
   const box=$("items");box.innerHTML="";let n=0;
   s.items.forEach((it,i)=>{const id=k+":"+it[0],ok=!!done[id];if(ok)n++;
     const d=document.createElement("div");d.className="item"+(ok?" done":"");
-    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="t">${it[1]}<small>${it[3]?("1) "+it[2]+" · 2) "+it[3]):it[2]} · ${it[4]}</small></div>`;
-    d.onclick=()=>startCam({set:k,idx:i,code:it[0],name:it[1],errs:it[3]?[it[2],it[3]]:[it[2]],place:it[4],dur:it[5]||S.dur});
+    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="t">${it[1]}<small>${it[3]?(`1) ${it[2]} — ${short(it[4])} · 2) ${it[3]} — ${short(it[5])}`):`${it[2]} · ${it[4]}`}</small></div>`;
+    d.onclick=()=>startCam({set:k,idx:i,code:it[0],name:it[1],errs:it[3]?[it[2],it[3]]:[it[2]],places:it[3]?[it[4],it[5]]:[it[4]],dur:it[6]||S.dur});
     box.appendChild(d)});
   $("lProg").style.width=(100*n/s.items.length)+"%";$("lCount").textContent=`Снято ${n} из ${s.items.length}`;
   show("list");
@@ -197,15 +205,16 @@ $("sSave").onclick=()=>{S.dur=+$("sDur").value||35;S.lead=+$("sLead").value||10;
 $("sReset").onclick=()=>{done={};store.set("eyveo_shoot_done",done);renderHome();show("home")};
 $("fBack").onclick=()=>show("home");
 $("fGo").onclick=()=>{const nm=$("fName").value.trim()||"Упражнение",vw=$("fView").value,reps=+$("fReps").value||6;
-  startCam({set:"ref",code:translit(nm)+"_"+vw,name:nm,errs:[`Правильная техника, ${reps} повторов, спокойный темп`],place:VIEW[vw]+", телефон на уровне пояса, 2–3 м",dur:Math.max(20,reps*5+5),free:true})};
+  startCam({set:"ref",code:translit(nm)+"_"+vw,name:nm,errs:[`Правильная техника, ${reps} повторов, спокойный темп`],places:[VIEW[vw]+", телефон на уровне пояса, 2–3 м"],dur:Math.max(20,reps*5+5),free:true})};
 
 /* ---------- Камера и запись ---------- */
 let stream=null,job=null,busy=false,wake=null,saved=[];
 function pickMime(){if(!window.MediaRecorder)return"";for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return""}
 function clearFiles(){saved.forEach(f=>URL.revokeObjectURL(f.url));saved=[];$("files").innerHTML=""}
 async function startCam(j){
-  job=j;clearFiles();$("hEx").textContent=j.name;$("hErr").textContent=j.errs.length>1?`Ошибки: 1) ${j.errs[0]}  2) ${j.errs[1]}`:j.errs[0];
-  $("hPlace").textContent="Телефон: "+j.place+". Вертикально, 2–3 м, всё тело в кадре, свет спереди или сбоку.";
+  job=j;clearFiles();$("hEx").textContent=j.name;
+  $("pick").style.display=j.errs.length>1?"":"none";$("pick").value="all";
+  showErr(0);
   $("mid").textContent="";$("hint").textContent="Проверь: ты целиком в зелёной рамке, голова и стопы между линиями.";
   $("cGo").textContent="Готов";$("cBack").textContent="Назад";
   $("bot").style.display="";$("cam").classList.add("on");
@@ -214,26 +223,49 @@ async function startCam(j){
     $("v").srcObject=stream;
   }catch(e){$("hint").innerHTML='<span class="warn">Нет доступа к камере. Разреши камеру и микрофон для этой страницы в Chrome.</span>'}
   try{wake=await navigator.wakeLock?.request("screen")}catch(e){}
-  say(`${j.name}. Поставь телефон: ${j.place}. Проверь кадр и нажми «Готов».`);
+  say(`${j.name}. Поставь телефон: ${j.places[0]}. Держи телефон вертикально. Проверь кадр и нажми «Готов».`);
 }
+// подсказка наверху: какая ошибка сейчас и где стоит телефон
+function showErr(k){
+  const j=job;$("hErr").textContent=j.errs.length>1?`Ошибка ${k+1} из ${j.errs.length}: ${j.errs[k]}`:j.errs[0];
+  $("hPlace").textContent="Телефон: "+j.places[k]+". ВЕРТИКАЛЬНО, 2–3 м, всё тело в кадре, свет спереди или сбоку.";
+}
+// 6.12: горизонтальный кадр — человек занимает лишь половину высоты; предупреждаем
+function isLandscape(){const v=$("v");return v.videoWidth>0&&v.videoWidth>v.videoHeight}
+setInterval(()=>{if($("cam").classList.contains("on"))$("orient").style.display=isLandscape()?"":"none"},500);
+let goResolve=null;
+function waitGo(){return new Promise(r=>{goResolve=r;$("cGo").textContent="Готов";$("cGo").style.display=""})}
 function stopCam(){$("cam").classList.remove("on");busy=false;try{speechSynthesis.cancel()}catch(e){}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}try{wake?.release()}catch(e){}wake=null;clearFiles()}
-$("cBack").onclick=()=>{if(busy){abort=true;return}stopCam();curSet&&!job.free?openSet(curSet):(renderHome(),show("home"))};
+$("cBack").onclick=()=>{if(busy){abort=true;if(goResolve){const r=goResolve;goResolve=null;r()}return}stopCam();curSet&&!job.free?openSet(curSet):(renderHome(),show("home"))};
 let abort=false;
+let warnedLand=false;
 $("cGo").onclick=async()=>{
-  if(busy||!stream)return;busy=true;abort=false;beep(1,1);clearFiles();$("cGo").style.display="none";$("cBack").textContent="Стоп";
+  if(goResolve){const r=goResolve;goResolve=null;$("cGo").style.display="none";r();return}
+  if(busy||!stream)return;
+  if(isLandscape()&&!warnedLand){warnedLand=true;say("Телефон лежит горизонтально. Поверни его вертикально. Если всё равно снимаем так — нажми «Готов» ещё раз.");return}
+  warnedLand=false;busy=true;abort=false;beep(1,1);clearFiles();$("cGo").style.display="none";$("cBack").textContent="Стоп";
   $("hint").textContent="Иди на место. Телефон не трогай.";
+  const pick=$("pick").value,ks=job.errs.map((_,k)=>k).filter(k=>pick==="all"||pick===String(k));
   try{
-    for(let k=0;k<job.errs.length&&!abort;k++){
-      const e=job.errs[k],first=k===0;
-      await say(first?`Иди на место. ${job.free?"":"Ошибка: "}${e}.`:`Отдыхай. Дальше: ${e}.`);
-      for(let s=(first?S.lead:S.rest);s>0&&!abort;s--){$("mid").textContent=s;if(s<=3){beep(660);say(String(s))}await sleep(1000)}
+    for(let n=0;n<ks.length&&!abort;n++){
+      const k=ks[n],e=job.errs[k],first=n===0,prev=first?null:ks[n-1];
+      showErr(k);
+      let wait=first?S.lead:S.rest;
+      if(!first&&job.places[k]!==job.places[prev]){
+        // 6.12: другая ошибка видна с другой стороны — переставить телефон и нажать «Готов»
+        $("hint").textContent="Переставь телефон, проверь кадр и нажми «Готов».";
+        await say(`Переставь телефон: ${job.places[k]}. Проверь кадр и нажми «Готов».`);
+        await waitGo();if(abort)break;wait=S.lead;$("hint").textContent="Иди на место. Телефон не трогай.";
+      }
+      await say(first||wait===S.lead?`Иди на место. ${job.free?"":"Ошибка: "}${e}.`:`Отдыхай. Дальше: ${e}.`);
+      for(let s=wait;s>0&&!abort;s--){$("mid").textContent=s;if(s<=3){beep(660);say(String(s))}await sleep(1000)}
       if(abort)break;
       $("mid").textContent="";
       const tag=job.free?"REF":(job.errs.length>1?"ERR"+(k+1):(job.set==="user"?"OK":"ERR"));
       await record(job.dur,`${job.free?"":"Ошибка: "}${e}. Начали!`,tag,e);
     }
-    if(!abort){if(!job.free){done[job.set+":"+job.code]=1;store.set("eyveo_shoot_done",done)}
+    if(!abort){if(!job.free&&pick==="all"){done[job.set+":"+job.code]=1;store.set("eyveo_shoot_done",done)}
       await say("Готово, видео сохранено. Подойди к телефону.");$("mid").textContent="✓";}
   }finally{busy=false;$("cGo").style.display="";$("cGo").textContent=abort?"Готов":"Снять заново";$("cBack").textContent=abort?"Назад":"К списку";
     $("hint").textContent=abort?"Остановлено. Можно начать заново.":"Сохранено в «Загрузки». Если файла нет — нажми на его название ниже. «К списку» — следующее упражнение.";$("rec").classList.remove("on")}
