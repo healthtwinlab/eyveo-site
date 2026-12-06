@@ -101,6 +101,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
 
 <section class="scr" id="settings">
   <h1>Настройки</h1>
+  <h2>Загрузка в проект</h2>
+  <div class="card" id="cloudBox"></div>
   <h2>Два телефона</h2>
   <div class="card" id="linkBox"></div>
   <h2>Пульт</h2>
@@ -112,6 +114,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
   <label>Пауза между ошибками, секунд</label><input id="sRest" type="number" min="5" max="60">
   <label>Подсказки голосом</label>
   <select id="sVoice"><option value="1">Включены</option><option value="0">Выключены</option></select>
+  <label>Копия видео на телефон</label>
+  <select id="sCopy"><option value="0">Нет — только в проект (если загрузка не удалась — сохраню на телефон)</option><option value="1">Да — и в проект, и на телефон</option></select>
   <label>Кадр</label>
   <select id="sAspect"><option value="34">3:4 — шире, всё тело легче поместить (рекомендуется)</option><option value="916">9:16</option></select>
   <button class="big" id="sSave">Сохранить</button>
@@ -191,7 +195,7 @@ const KIND = {
 function personSays(view){return view==="front"?"Встань лицом к телефону":view==="side"?"Встань к телефону боком (правым плечом)":"Встань к телефону на пол-оборота (45°)"}
 function placeText(view,kind){const K=KIND[kind];return `Телефон ${K.orient==="portrait"?"вертикально":"горизонтально"} · высота ${K.height} · ${K.dist} · ${VIEW[view]}`}
 
-const S = {dur:35, lead:10, rest:15, voice:1, aspect:"34", cam:null};
+const S = {dur:35, lead:10, rest:15, voice:1, aspect:"34", cam:null, copy:"0"};
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 Object.assign(S, store.get("eyveo_shoot_s",{}));
 let done = store.get("eyveo_shoot_done",{});
@@ -245,10 +249,10 @@ $("fGo").onclick=()=>{const nm=$("fName").value.trim()||"Упражнение",v
   startJob({set:"ref",code:translit(nm),name:nm,errs:[`Правильная техника, ${reps} повторов, спокойный темп`],views:[vw],kind,dur:Math.max(20,reps*5+5),free:true})};
 
 $("btnSettings").onclick=()=>{
-  $("sDur").value=S.dur;$("sLead").value=S.lead;$("sRest").value=S.rest;$("sVoice").value=S.voice;$("sAspect").value=S.aspect;
+  $("sDur").value=S.dur;$("sLead").value=S.lead;$("sRest").value=S.rest;$("sVoice").value=S.voice;$("sAspect").value=S.aspect;$("sCopy").value=S.copy;renderCloud();
   $("sInfo").innerHTML=`Камера: ${navigator.mediaDevices?'<span class="ok">доступна</span>':'<span class="warn">нет доступа — открой страницу по https в Chrome/Safari</span>'}<br>Голос: ${ruVoice?'<span class="ok">русский найден</span>':'<span class="warn">русский голос не найден — будут сигналы и надписи</span>'}<br>Запись: ${pickMime()||'<span class="warn">не поддерживается</span>'}<br>Экран не гаснет: ${"wakeLock" in navigator?'<span class="ok">да</span>':'<span class="warn">нет — увеличь время отключения экрана в настройках телефона</span>'}`;
   renderLinkBox();show("settings")};
-$("sSave").onclick=()=>{S.dur=+$("sDur").value||35;S.lead=+$("sLead").value||10;S.rest=+$("sRest").value||15;S.voice=+$("sVoice").value;S.aspect=$("sAspect").value;store.set("eyveo_shoot_s",S);renderHome();show("home")};
+$("sSave").onclick=()=>{S.dur=+$("sDur").value||35;S.lead=+$("sLead").value||10;S.rest=+$("sRest").value||15;S.voice=+$("sVoice").value;S.aspect=$("sAspect").value;S.copy=$("sCopy").value;store.set("eyveo_shoot_s",S);renderHome();show("home")};
 $("sReset").onclick=()=>{if(!confirm("Сбросить все отметки «снято»?"))return;done={};store.set("eyveo_shoot_done",done);renderHome();show("home")};
 
 /* ---------- Bluetooth-пульт ---------- */
@@ -267,26 +271,60 @@ document.addEventListener("keydown",e=>{
 const SB_URL="https://znkqenpntptzgcbocide.supabase.co", SB_KEY="sb_publishable_ZHN2zWu8It_uHJ9wNUsPqQ__MkiBHdg";
 const myId=(store.get("eyveo_shoot_id",null))||(()=>{const v=Math.random().toString(36).slice(2,8);store.set("eyveo_shoot_id",v);return v})();
 let link=store.get("eyveo_shoot_link",null); // {code, role, lead}
-let chan=null, peer=null, sb=null, peerReady=false;
-function renderLinkInfo(){const el=$("linkInfo");if(!link){el.style.display="none";return}
-  el.style.display="";el.innerHTML=`📱📱 Связка ${link.code}: этот телефон — <b>${VIEW[link.role]}</b>${link.lead?" (говорит голосом)":" (молчит, только сигналы)"} · второй: ${peer?`<span class="ok">на связи (${VIEW[peer.role]||"?"})</span>`:'<span class="warn">не на связи</span>'}`}
+let chan=null, peer=null, peerReady=false;
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"eyveo-shoot-auth"}});
+/* ---------- Загрузка в проект (вариант 1, 6.12): закрытая папка shoot-raw, вход аккаунтом EYVEO основателя ---------- */
+let user=null;
+sb.auth.getSession().then(({data})=>{user=data.session?.user||null;renderLinkInfo()});
+sb.auth.onAuthStateChange((_e,sess)=>{user=sess?.user||null;renderLinkInfo()});
+function renderCloud(){
+  const b=$("cloudBox");
+  if(user){b.innerHTML=`<span class="ok">☁ Включена</span>: ${user.email}. Каждое видео сразу уходит в закрытую папку проекта — Claude берёт его оттуда сам.<button class="sec" id="cOut">Выйти</button>`;
+    $("cOut").onclick=async()=>{await sb.auth.signOut();renderCloud()};return}
+  b.innerHTML=`Войди один раз своим аккаунтом EYVEO (почта и пароль, как в приложении) — дальше видео будут сразу уходить в проект.
+  <label>Почта</label><input id="cMail" type="email" autocomplete="username">
+  <label>Пароль</label><input id="cPass" type="password" autocomplete="current-password">
+  <button class="big" id="cIn">Войти</button><div id="cMsg" class="sub" style="margin-top:6px"></div>`;
+  $("cIn").onclick=async()=>{$("cMsg").textContent="Вхожу…";
+    const {error}=await sb.auth.signInWithPassword({email:$("cMail").value.trim(),password:$("cPass").value});
+    if(error){$("cMsg").innerHTML='<span class="bad">Не получилось: '+error.message+'</span>';return}
+    renderCloud()};
+}
+async function upload(blob,fname,job,row){
+  const d=new Date(),day=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+  const path=`${user.id}/${day}/${fname}`;
+  for(let attempt=1;attempt<=3;attempt++){
+    row.textContent=`☁ ${fname}: загружается${attempt>1?" (попытка "+attempt+")":""}…`;
+    const {error}=await sb.storage.from("shoot-raw").upload(path,blob,{contentType:blob.type,upsert:false});
+    if(!error){row.innerHTML=`<span class="ok">☁ ${fname}: в проекте ✓</span>`;return true}
+    if(/exists|Duplicate/i.test(error.message)){row.innerHTML=`<span class="ok">☁ ${fname}: уже в проекте ✓</span>`;return true}
+    await sleep(3000*attempt);
+  }
+  row.innerHTML=`<span class="bad">☁ ${fname}: не загрузилось — сохраняю на телефон</span>`;return false;
+}
+function renderLinkInfo(){const el=$("linkInfo");
+  const cloud=user?`<span class="ok">☁ видео сразу уходят в проект</span>`:`<span class="warn">☁ загрузка в проект выключена — «Настройки» → «Загрузка в проект»</span>`;
+  if(!link){el.style.display="";el.innerHTML=cloud;return}
+  el.style.display="";el.innerHTML=cloud+`<br>📱📱 Связка ${link.code}: этот телефон — <b>${VIEW[link.role]}</b>${link.lead?" (говорит голосом)":" (молчит, только сигналы)"} · второй: ${peer?`<span class="ok">на связи (${VIEW[peer.role]||"?"})</span>`:'<span class="warn">не на связи</span>'}`}
 function renderLinkBox(){
   const b=$("linkBox");
-  if(link){b.innerHTML=`Связка <b>${link.code}</b>. Этот телефон снимает <b>${VIEW[link.role]}</b>${link.lead?", говорит голосом":", молчит"}.<br>Второй телефон: ${peer?`<span class="ok">на связи (${VIEW[peer.role]||"?"})</span>`:'<span class="warn">ждём…</span>'}<button class="sec" id="lOff">Отключить связку</button>`;
+  if(link){b.innerHTML=`Связка <b>${link.code}</b> (запомнена — вводить код больше не нужно). Этот телефон снимает <b>${VIEW[link.role]}</b>${link.lead?", говорит голосом":", молчит"}.<br>Второй телефон: ${peer?`<span class="ok">на связи (${VIEW[peer.role]||"?"})</span>`:'<span class="warn">ждём…</span>'}<button class="sec" id="lOff">Отключить связку</button>`;
     $("lOff").onclick=()=>{unlink();renderLinkBox()};return}
   b.innerHTML=`Оба телефона снимают одновременно с двух сторон. Начать можно с любого — кнопкой «Готов» или пультом, второй стартует сам.<br>
   <label>Этот телефон снимает</label><select id="lRole"><option value="front">Спереди</option><option value="side">Сбоку 90°</option><option value="d45">Спереди 45°</option></select>
   <button class="big" id="lNew">Создать связку (первый телефон)</button>
   <label>…или введи код с первого телефона</label><input id="lCode" inputmode="numeric" maxlength="4" placeholder="4 цифры">
-  <button class="sec" id="lJoin">Подключиться (второй телефон)</button>`;
+  <button class="sec" id="lJoin">Подключиться (второй телефон)</button>
+  <p class="sub" style="margin-top:8px">Связывать нужно один раз: телефоны запомнят связку. ${isIOS?"На iPhone добавь страницу на экран «Домой» (Поделиться → «На экран Домой») — иначе Safari может забыть связку через неделю.":""}</p>`;
   $("lNew").onclick=()=>{connect({code:String(1000+Math.floor(Math.random()*9000)),role:$("lRole").value,lead:true});renderLinkBox()};
   $("lJoin").onclick=()=>{const c=$("lCode").value.trim();if(!/^\d{4}$/.test(c)){alert("Введи 4 цифры кода");return}
     connect({code:c,role:$("lRole").value,lead:false});renderLinkBox()};
 }
 function connect(l){
   link=l;store.set("eyveo_shoot_link",l);silent=!l.lead;
+  // связка запоминается навсегда: в памяти браузера и в адресе страницы (закладка/ярлык восстановит её)
+  try{history.replaceState(null,"",`#link=${l.code}-${l.role}-${l.lead?1:0}`)}catch(e){}
   try{
-    sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     if(chan)sb.removeChannel(chan);
     chan=sb.channel("eyveo-shoot-"+l.code,{config:{broadcast:{self:true,ack:false},presence:{key:myId}}});
     chan.on("broadcast",{event:"cmd"},({payload})=>onCmd(payload));
@@ -296,11 +334,13 @@ function connect(l){
   }catch(e){alert("Связка не удалась: "+e.message)}
   renderLinkInfo();
 }
-function unlink(){try{chan&&sb.removeChannel(chan)}catch(e){}chan=null;peer=null;link=null;silent=false;store.set("eyveo_shoot_link",null);renderLinkInfo()}
+function unlink(){try{chan&&sb.removeChannel(chan)}catch(e){}chan=null;peer=null;link=null;silent=false;store.set("eyveo_shoot_link",null);try{history.replaceState(null,"",location.pathname)}catch(e){}renderLinkInfo()}
 let lastReadySent=null;
 function send(p){if(chan)chan.send({type:"broadcast",event:"cmd",payload:{...p,from:myId}})}
 function updLinkHud(){const h=$("hLink");if(!link){h.classList.remove("on");return}h.classList.add("on");
   h.innerHTML=`📱 ${VIEW[link.role]} · второй: ${peer?(peerReady?'<span class="ok">кадр готов</span>':'<span class="warn">на связи</span>'):'<span class="bad">нет связи</span>'}`}
+{const m=location.hash.match(/link=(\d{4})-(front|side|d45)-([01])/);
+  if(!link&&m)link={code:m[1],role:m[2],lead:m[3]==="1"};}
 if(link)connect(link);
 function onCmd(p){
   if(p.type==="open"&&p.from!==myId){startJob(p.job,true)}
@@ -515,10 +555,10 @@ async function runShoot(pick){
       await say("Готово, видео сохранено. Подойди к телефону.");$("mid").textContent="✓";}
   }finally{busy=false;recording=false;$("cGo").style.display="";$("cGo").textContent=abort?"Готов":"Снять заново";$("cBack").textContent=abort?"Назад":"К списку";
     $("setup").style.display="";readySaid=false;
-    $("hint").textContent=abort?"Остановлено. Можно начать заново.":(isIOS?"Нажми «Сохранить» под каждым видео → «Сохранить видео».":"Сохранено в «Загрузки». Если файла нет — нажми на его название.");$("rec").classList.remove("on")}
+    $("hint").textContent=abort?"Остановлено. Можно начать заново.":(user&&S.copy!=="1"?"Видео уходят в проект — под каждым будет «☁ в проекте ✓».":isIOS?"Нажми «Сохранить» под каждым видео → «Сохранить видео».":"Сохранено в «Загрузки». Если файла нет — нажми на его название.");$("rec").classList.remove("on")}
 }
 async function record(sec,startPhrase,tag,errText){
-  const mime=pickMime();const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8e6}:undefined);const chunks=[];
+  const mime=pickMime();const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined);const chunks=[];
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const stopped=new Promise(r=>rec.onstop=r);
   recording=true;rec.start(1000);$("rec").classList.add("on");
@@ -538,6 +578,11 @@ async function record(sec,startPhrase,tag,errText){
   const fname=`${job.set}_${idx}${job.code}_${tag}_${translit(errText).slice(0,30)}${cam}_${ts}.${ext}`;
   const url=URL.createObjectURL(blob);saved.push({url,fname});
   const size=(blob.size/1048576).toFixed(1)+" МБ";
+  if(user){const row=document.createElement("div");$("files").appendChild(row);
+    const j=job;upload(blob,fname,j,row).then(ok=>{if(!ok||S.copy==="1")saveLocal(blob,url,fname,size)});return}
+  saveLocal(blob,url,fname,size);
+}
+function saveLocal(blob,url,fname,size){
   if(isIOS&&navigator.canShare){
     const file=new File([blob],fname,{type:blob.type});
     if(navigator.canShare({files:[file]})){const b=document.createElement("button");b.textContent=`⬇ Сохранить: ${fname} (${size})`;
