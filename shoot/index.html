@@ -375,12 +375,17 @@ function onCmd(p){
   if(p.type==="open"&&p.from!==myId){startJob(p.job,true)}
   else if(p.type==="go"){if($("cam").classList.contains("on"))runShoot(p.pick)}
   else if(p.type==="next"&&p.from!==myId){if(goResolve){const r=goResolve;goResolve=null;$("cGo").style.display="none";r()}}
-  else if(p.type==="stop"&&p.from!==myId){abort=true;if(goResolve){const r=goResolve;goResolve=null;r()}}
+  else if(p.type==="stop"&&p.from!==myId){abort=true;if(goResolve){const r=goResolve;goResolve=null;r()}if(recWait){const r=recWait;recWait=null;r()}}
+  else if(p.type==="rec"&&p.from!==myId){if(recWait){const r=recWait;recWait=null;r()}else recPending=true}
   else if(p.type==="ready"&&p.from!==myId){peerReady=p.ok;updLinkHud()}
 }
 
 /* ---------- Камера ---------- */
 let stream=null,job=null,busy=false,wake=null,saved=[],cams=[],camIdx=0,abort=false;
+// 6.12 (claude/63a): синхронный старт записи. Ведущий телефон говорит голосом и поэтому «отстаёт» от молчащего
+// (в парах 6.12 расхождение 8–18 с — общей была только часть подхода). Теперь молчащий начинает запись
+// по сигналу ведущего «rec», а длительность считается от начала записи — оба файла начинаются и кончаются вместе.
+let recWait=null,recPending=false;
 function pickMime(){if(!window.MediaRecorder)return"";for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return""}
 function clearFiles(){saved.forEach(f=>URL.revokeObjectURL(f.url));saved=[];$("files").innerHTML=""}
 function myView(k){return link?link.role:job.views[k]}
@@ -427,7 +432,7 @@ function showErr(k){
 function stopCam(){$("cam").classList.remove("on");busy=false;try{speechSynthesis.cancel()}catch(e){}
   stopPose();stopMotion();
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}try{wake?.release()}catch(e){}wake=null;clearFiles()}
-$("cBack").onclick=()=>{if(busy){abort=true;send({type:"stop"});if(goResolve){const r=goResolve;goResolve=null;r()}return}
+$("cBack").onclick=()=>{if(busy){abort=true;send({type:"stop"});if(goResolve){const r=goResolve;goResolve=null;r()}if(recWait){const r=recWait;recWait=null;r()}return}
   stopCam();curSet&&!job.free?openSet(curSet):(renderHome(),show("home"))};
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&$("cam").classList.contains("on")){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}});
 
@@ -559,7 +564,7 @@ function pressGo(){
 }
 $("cGo").onclick=()=>{beep(1,1);pressGo()};
 async function runShoot(pick){
-  if(busy||!stream)return;busy=true;abort=false;clearFiles();$("cGo").style.display="none";$("cBack").textContent="Стоп";$("setup").style.display="none";
+  if(busy||!stream)return;busy=true;abort=false;recPending=false;recWait=null;clearFiles();$("cGo").style.display="none";$("cBack").textContent="Стоп";$("setup").style.display="none";
   $("hint").textContent="Иди на место. Телефон не трогай.";
   const ks=job.errs.map((_,k)=>k).filter(k=>pick==="all"||pick===String(k));
   try{
@@ -577,6 +582,9 @@ async function runShoot(pick){
       for(let s=wait;s>0&&!abort;s--){$("mid").textContent=s;if(s<=3){beep(660);say(String(s))}await sleep(1000)}
       if(abort)break;
       $("mid").textContent="";
+      if(link&&link.lead){send({type:"rec",n});await sleep(300)}
+      else if(link){$("mid").textContent="…";$("hint").textContent="Ждём сигнал второго телефона.";
+        if(!recPending)await new Promise(r=>{recWait=r});recPending=false;if(abort)break;$("mid").textContent=""}
       const tag=job.free?"REF":(job.errs.length>1?"ERR"+(k+1):(job.set==="user"?"OK":"ERR"));
       await record(job.dur,`${job.free?"":"Ошибка: "}${e}. Начали!`,tag,e);
     }
@@ -592,9 +600,10 @@ async function record(sec,startPhrase,tag,errText){
   const stopped=new Promise(r=>rec.onstop=r);
   recording=true;rec.start(1000);$("rec").classList.add("on");
   beep(2000,350,.6); // громкий сигнал в начале: по нему видео с двух телефонов совмещаются при монтаже
+  let t0=Date.now(),warned=false; // связка: отсчёт от начала записи (+4 с на фразу ведущего), один телефон — после фразы
   if(job.free&&link)await say("Хлопни в ладоши и начинай.");
   await say(startPhrase);
-  const t0=Date.now();let warned=false;
+  if(link)sec+=4;else t0=Date.now();
   while(!abort){const left=sec-Math.floor((Date.now()-t0)/1000);$("recT").textContent=left+" c";
     if(left<=10&&!warned&&sec>15){warned=true;say("Ещё десять секунд")}if(left<=0)break;await sleep(250)}
   beep(520,350);rec.stop();await stopped;recording=false;$("rec").classList.remove("on");
