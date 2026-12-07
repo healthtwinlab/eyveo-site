@@ -209,18 +209,6 @@ const SETS = {
     ["hammer_swing","Сгибание «молот»","Раскачка",null,"side",null,"stand"],
     ["hammer_elbows","Сгибание «молот»","Локти вперёд",null,"side",null,"stand"]
   ]},
-  gym2: {title:"Ошибки · В зале, часть 2", sub:"≈20 мин. Тренажёры и блоки, лёгкий вес. Ошибку показывай мягко, при боли — стоп.", items:[
-    ["db_bench","Жим гантелей лёжа","Локти разведены в стороны (90°)","Неполная амплитуда","d45","side","bench"],
-    ["bench","Жим штанги лёжа (пустой гриф)","Таз отрывается от скамьи","Неполная амплитуда","side","side","bench"],
-    ["lat_pulldown","Тяга верхнего блока","Раскачка корпусом назад","Неполная амплитуда","side","front","stand"],
-    ["cable_row","Тяга нижнего блока сидя","Раскачка корпусом","Круглая спина","side","side","bench"],
-    ["pushdown","Разгибание рук на блоке","Локти уходят от корпуса","Раскачка корпусом","side","side","stand"],
-    ["leg_press","Жим ногами","Колени внутрь","Неполная амплитуда","d45","side","bench"],
-    ["pullup","Подтягивания (можно с резиной)","Неполная амплитуда","Раскачка","front","side","stand"],
-    ["dips","Отжимания на брусьях","Неполная амплитуда","Плечи к ушам","side","front","stand"],
-    ["back_ext","Гиперэкстензия","Переразгибание вверху","Рывком","side","side","stand"],
-    ["face_pull","Тяга каната к лицу","Локти ниже кистей","Раскачка корпусом","side","front","stand"]
-  ]},
   home2: {title:"Ошибки · Дома, часть 2", sub:"≈8 мин. Лёгкие гантели. Ошибку показывай мягко, при боли — стоп.", items:[
     ["front_raise","Подъём гантелей перед собой","Раскачка корпусом","Выше уровня плеч","side","side","stand"],
     ["arnold","Жим Арнольда","Прогиб в пояснице","Руки несинхронно","side","front","stand"],
@@ -237,14 +225,13 @@ const SETS = {
   ]},
   /* 7.12 «В зале» — ЧЕРНОВИК (claude/61c), виден только по адресу /shoot/?gym=draft, пока список проверяют «Анимации 2» и «Фрилансер 2».
      Каждый пункт: подход «правильно» (хлопок, 5 медленных повторов — для Rokoko и проверки EVision без ложных подсказок) + 0–2 ошибки (для правил EVision). */
-  gymA: {hidden:true, title:"В зале · А: свободные веса и скамья", sub:"Черновик. ≈ 55 мин. Два телефона: сбоку 90° и спереди-сбоку 45°, с одной стороны. Лёгкий вес; ошибку — мягко, при боли стоп.", items:[
+  gymA: {title:"В зале · А: свободные веса и скамья (черновик)", sub:"≈ 50 мин. Два телефона: сбоку 90° и спереди-сбоку 45°, с одной стороны. Лёгкий вес; ошибку — мягко, при боли стоп.", items:[
     {code:"g_db_press",st:"скамья со спинкой",name:"Жим гантелей сидя",ok:1,errs:["Прогиб в пояснице","Руки несинхронно"],kind:"seat"},
     {code:"g_lat_raise",st:"стоя",name:"Махи гантелями в стороны",ok:1,errs:["Раскачка корпусом","Плечи к ушам"],kind:"stand"},
     {code:"g_front_raise",st:"стоя",name:"Подъём гантелей перед собой",ok:1,errs:["Раскачка корпусом"],kind:"stand"},
     {code:"g_curl",st:"стоя",name:"Сгибания рук с гантелями",ok:1,errs:["Раскачка","Локти вперёд"],kind:"stand"},
     {code:"g_hammer",st:"стоя",name:"Сгибания «молот»",ok:1,errs:[],kind:"stand"},
     {code:"g_calf",st:"стоя, гантели",name:"Подъём на носки с гантелями",ok:1,errs:[],kind:"stand",do:"Хлопок, 2 с стоять, 8 медленных подъёмов: вверх 1 с, пауза, вниз 2 с."},
-    {code:"g_bb_squat",st:"стойка",name:"Присед со штангой",ok:1,errs:[],kind:"stand"},
     {code:"g_sumo_kb",st:"гиря",name:"Сумо-присед с гирей",ok:1,errs:[],kind:"stand"},
     {code:"g_tbar",st:"лэндмайн",name:"Тяга Т-грифа стоя",ok:1,errs:[],kind:"stand",do:"Хлопок, 2 с стоять, 5 повторов: наклон держать, тянуть к животу, руки внизу прямые."},
     {code:"g_db_bench",st:"скамья",name:"Жим гантелей лёжа",ok:1,errs:["Локти в стороны 90°","Неполная амплитуда"],kind:"bench"},
@@ -253,12 +240,12 @@ const SETS = {
     {code:"g_wrist",st:"скамья",name:"Сгибания и разгибания запястий",ok:1,errs:[],kind:"seat",do:"Сидя, стопы симметрично, предплечья на бёдрах: 5 сгибаний ладонями вверх, потом 5 — ладонями вниз."},
     {code:"g_twist",st:"коврик",name:"Русский твист",ok:1,errs:[],kind:"floor",do:"Хлопок, 2 с сидеть, 6 медленных поворотов в каждую сторону."}
   ]},
-  gymB: {hidden:true, title:"В зале · Б: блоки, тренажёры, турник", sub:"Черновик. ≈ 60 мин. Два телефона: сбоку 90° и спереди-сбоку 45°. Тренажёр не должен закрывать тело.", items:[
+  gymB: {title:"В зале · Б: блоки, тренажёры, турник (черновик)", sub:"≈ 60 мин. Два телефона: сбоку 90° и спереди-сбоку 45°. Тренажёр не должен закрывать тело.", items:[
     {code:"g_pushdown",st:"блочная рама",name:"Разгибание рук на блоке",ok:1,errs:["Локти уходят от корпуса","Раскачка корпусом"],kind:"stand"},
     {code:"g_face_pull",st:"блочная рама",name:"Тяга каната к лицу",ok:1,errs:["Локти ниже кистей","Раскачка корпусом"],kind:"stand"},
     {code:"g_lat_pull",st:"верхний блок",name:"Тяга верхнего блока",ok:1,errs:["Раскачка корпусом назад","Неполная амплитуда"],kind:"seat"},
     {code:"g_cable_row",st:"нижний блок",name:"Тяга нижнего блока сидя",ok:1,errs:["Раскачка корпусом","Круглая спина"],kind:"seat"},
-    {code:"g_leg_press",st:"жим ногами",name:"Жим ногами",ok:1,errs:["Колени внутрь","Неполная амплитуда"],kind:"bench"},
+    {code:"g_leg_press",st:"жим ногами",name:"Жим ногами",ok:1,errs:["Неполная амплитуда","Колени внутрь"],p2:{2:"front"},kind:"bench",do:"Хлопок, 5 медленных повторов. Перед «колени внутрь» телефон 2 переставить прямо спереди."},
     {code:"g_fly",st:"«бабочка»",name:"Сведение рук в тренажёре «бабочка»",ok:1,errs:["Рывком"],kind:"seat"},
     {code:"g_leg_curl",st:"тренажёр",name:"Сгибание ног сидя",ok:1,errs:[],kind:"seat"},
     {code:"g_hip_ext",st:"тренажёр",name:"Разгибание бедра (отведение ноги назад)",ok:1,errs:[],kind:"stand",do:"Хлопок, 2 с стоять, 5 медленных повторов на каждую ногу."},
@@ -388,7 +375,7 @@ function openSet(k){
   show("list");
 }
 function jobFromItem(k,i){const it=SETS[k].items[i];
-  return {set:k,idx:i,code:it.code,name:it.name,errs:it.errs,views:it.views,kind:it.kind,dur:it.dur||S.dur,durs:it.durs,tags:it.tags,gym:!!it.gym,do:it.do}}
+  return {set:k,idx:i,code:it.code,name:it.name,errs:it.errs,views:it.views,kind:it.kind,dur:it.dur||S.dur,durs:it.durs,tags:it.tags,gym:!!it.gym,do:it.do,p2:it.p2}}
 $("btnBack").onclick=()=>{renderHome();show("home")};
 $("fBack").onclick=()=>show("home");
 $("fGo").onclick=()=>{const nm=$("fName").value.trim()||"Упражнение",vw=$("fView").value,reps=+$("fReps").value||6,kind=$("fKind").value;
@@ -515,7 +502,8 @@ let stream=null,job=null,busy=false,wake=null,saved=[],cams=[],camIdx=0,abort=fa
 let recWait=null,recPending=false;
 function pickMime(){if(!window.MediaRecorder)return"";for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return""}
 function clearFiles(){saved.forEach(f=>URL.revokeObjectURL(f.url));saved=[];$("files").innerHTML=""}
-function myView(k){if(link)return job.gym?(link.role==="side"?"side":"d45"):link.role;return job.views[k]}
+function p2v(j,k){return (j.p2&&j.p2[k])||"d45"} // 7.12 (61c): у телефона 2 обычно 45°, у отдельных подходов — свой ракурс
+function myView(k){if(link)return job.gym?(link.role==="side"?"side":p2v(job,k)):link.role;return job.views[k]}
 function orientWanted(){return KIND[job.kind].orient}
 
 async function openStream(){
@@ -714,6 +702,15 @@ async function runShoot(pick){
         $("hint").textContent="Переставь телефон по подсказке и нажми «Готов» или кнопку на пульте.";
         await say(`Переставь телефон: ${VIEW[job.views[k]]}. ${personSays(job.views[k])}. Когда кадр будет готов — нажми «Готов» или кнопку на пульте.`);
         busy=false;await waitGo();busy=true;if(abort)break;wait=S.lead;$("setup").style.display="none";$("hint").textContent="Иди на место. Телефон не трогай.";
+      }
+      // 7.12 (61c, «Анимации 2»): подход со своим ракурсом телефона 2 (жим ногами — «колени внутрь» спереди)
+      if(!first&&link&&job.gym&&p2v(job,k)!==p2v(job,prev)){
+        const me2=link.role!=="side";
+        $("setup").style.display=me2?"":"none";readySaid=false;
+        $("hint").textContent=me2?`Переставь ЭТОТ телефон: ${VIEW[p2v(job,k)]}.`:`Переставь телефон 2: ${VIEW[p2v(job,k)]}. Потом «Готов» или пульт.`;
+        if(link.lead){await say(`Переставь телефон 2: ${VIEW[p2v(job,k)]}. Когда кадр будет готов — нажми «Готов» или кнопку на пульте.`);
+          busy=false;await waitGo();busy=true;if(abort)break;}
+        wait=S.lead;$("setup").style.display="none";$("hint").textContent="Иди на место. Телефон не трогай.";
       }
       await say(first||wait===S.lead?`Иди на место. ${job.free||/^Правильн/.test(e)?"":"Ошибка: "}${e}.`:`Отдыхай. Дальше: ${e}.`);
       for(let s=wait;s>0&&!abort;s--){$("mid").textContent=s;if(s<=3){beep(660);say(String(s))}await sleep(1000)}
