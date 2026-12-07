@@ -209,6 +209,14 @@ const SETS = {
     ["oh_triceps","Разгибание рук из-за головы","Локти в стороны","Прогиб в пояснице","front","side","stand"],
     ["sit_up","Подъём корпуса","Рывком, тянешь шею","Неполная амплитуда","side","side","floor"]
   ]},
+  ok6: {title:"Правильно · 6 упражнений (уровень 2)", sub:"Одна правильная техника на упражнение, 8–10 повторов в спокойном темпе. Два телефона: спереди и сбоку. ≈12 мин. Нужно для уровня «Техника».", items:[
+    ["ok_squat","Приседание","Правильная техника",null,"side",null,"stand",40],
+    ["ok_goblet","Гоблет-присед","Правильная техника",null,"side",null,"stand",40],
+    ["ok_lunge","Выпады","Правильная техника",null,"side",null,"stand",40],
+    ["ok_pushup","Отжимания","Правильная техника",null,"side",null,"floor",40],
+    ["ok_bridge","Ягодичный мост","Правильная техника",null,"side",null,"floor",40],
+    ["ok_crunch","Скручивания","Правильная техника",null,"side",null,"floor",40]
+  ]},
   user: {title:"Правильно · «как пользователь»", sub:"3 правильных подхода, телефон стоит так, как его поставит обычный пользователь.", items:[
     ["u_squat","Приседание — правильно","Правильная техника",null,"front",null,"stand"],
     ["u_pushup","Отжимание — правильно","Правильная техника",null,"side",null,"floor"],
@@ -578,15 +586,15 @@ async function runShoot(pick){
         await say(`Переставь телефон: ${VIEW[job.views[k]]}. ${personSays(job.views[k])}. Когда кадр будет готов — нажми «Готов» или кнопку на пульте.`);
         busy=false;await waitGo();busy=true;if(abort)break;wait=S.lead;$("setup").style.display="none";$("hint").textContent="Иди на место. Телефон не трогай.";
       }
-      await say(first||wait===S.lead?`Иди на место. ${job.free?"":"Ошибка: "}${e}.`:`Отдыхай. Дальше: ${e}.`);
+      await say(first||wait===S.lead?`Иди на место. ${job.free||/^Правильн/.test(e)?"":"Ошибка: "}${e}.`:`Отдыхай. Дальше: ${e}.`);
       for(let s=wait;s>0&&!abort;s--){$("mid").textContent=s;if(s<=3){beep(660);say(String(s))}await sleep(1000)}
       if(abort)break;
       $("mid").textContent="";
       if(link&&link.lead){send({type:"rec",n});await sleep(300)}
       else if(link){$("mid").textContent="…";$("hint").textContent="Ждём сигнал второго телефона.";
         if(!recPending)await new Promise(r=>{recWait=r});recPending=false;if(abort)break;$("mid").textContent=""}
-      const tag=job.free?"REF":(job.errs.length>1?"ERR"+(k+1):(job.set==="user"?"OK":"ERR"));
-      await record(job.dur,`${job.free?"":"Ошибка: "}${e}. Начали!`,tag,e);
+      const tag=job.free?"REF":(job.errs.length>1?"ERR"+(k+1):(job.set==="user"||job.set==="ok6"?"OK":"ERR"));
+      await record(job.dur,`${job.free||/^Правильн/.test(e)?"":"Ошибка: "}${e}. Начали!`,tag,e);
     }
     if(!abort){if(!job.free&&pick==="all"){done[job.set+":"+job.code]=1;store.set("eyveo_shoot_done",done)}
       await say("Готово, видео сохранено. Подойди к телефону.");$("mid").textContent="✓";}
