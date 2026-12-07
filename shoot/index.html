@@ -62,18 +62,31 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
 .link.on{display:block}
 #frameBox{position:absolute;inset:0;border:4px solid transparent;pointer-events:none;transition:border-color .3s}
 #frameBox.ok{border-color:#9fe870}
+/* 7.12 упрощение: крупные кнопки, схема установки, прогресс */
+.hero{background:#1a1d23;border-radius:18px;padding:16px;margin:12px 0}
+.hero .lbl{color:#a9adb5;font-size:13px}
+.hero .ttl{font-size:21px;font-weight:800;margin:2px 0 2px}
+.hero .do{font-size:15px;color:#e6e8ec;margin:6px 0 2px;line-height:1.4}
+.hero .big{font-size:22px;padding:22px}
+.scheme{display:block;width:100%;max-width:340px;margin:8px auto 0;background:#12151a;border-radius:12px}
+.item .sc{width:96px;flex:none}.item .sc .scheme{margin:0;border-radius:8px}
+.item .t .do{display:block;color:#e6e8ec;font-size:13px;margin-top:3px}
+.setup .scheme{max-width:170px;margin:6px 0 0}.setup.ready #sScheme{display:none}
+.pg{position:absolute;right:14px;top:56px;background:#000a;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:700}
+.bot .row button{padding:20px;font-size:20px;font-weight:800}
+.small{font-size:13px;color:#a9adb5;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
 
 <section class="scr on" id="home">
   <h1>EYVEO · Съёмка</h1>
-  <p class="sub">Телефон на штативе. Приложение подскажет, куда и как его поставить, проверит кадр, само скажет голосом, что делать, снимет и сохранит видео с понятным названием.</p>
   <div class="card" id="linkInfo" style="display:none"></div>
-  <h2>Что снимаем</h2>
+  <div class="hero" id="hero"></div>
+  <h2>Все наборы</h2>
   <div id="sets"></div>
   <h2>Как это работает</h2>
-  <p class="sub">1. Выбери набор и упражнение.<br>2. Поставь штатив, как написано на экране: <b>высота, расстояние, сторона</b>. Внизу экрана — проверка кадра: когда все пункты зелёные, рамка станет зелёной и голос скажет «Кадр готов».<br>3. Нажми «Готов» или кнопку на пульте. Будет 10 секунд, чтобы встать на место.<br>4. Делай то, что говорит голос. Если для второй ошибки нужен другой ракурс — голос попросит переставить телефон.<br>5. Видео сохраняются в «Загрузки» (Android) или кнопкой «Сохранить» (iPhone).<br>Два телефона? «Настройки» → «Связать два телефона»: оба снимают одновременно с разных сторон.</p>
+  <p class="sub">1. Нажми большую кнопку — откроется камера и схема: куда поставить телефоны.<br>2. Встань в кадр. Когда рамка зелёная, съёмка начнётся сама (или кнопка «Готов» / пульт).<br>3. Делай то, что говорит голос. После подхода приложение само перейдёт к следующему упражнению.<br>Отметка «снято» ставится, когда видео дошло до проекта, — её видно на обоих телефонах.</p>
   <button class="sec" id="btnSettings">Настройки, пульт, два телефона</button>
 </section>
 
@@ -82,6 +95,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
   <p class="sub" id="lSub"></p>
   <div class="prog"><i id="lProg"></i></div>
   <p class="sub" id="lCount"></p>
+  <button class="big" id="btnStart">▶ Начать</button>
   <div id="items"></div>
   <button class="sec" id="btnBack">← Назад</button>
 </section>
@@ -112,6 +126,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
   <label>Время на один подход, секунд</label><input id="sDur" type="number" min="15" max="120">
   <label>Время встать на место, секунд</label><input id="sLead" type="number" min="5" max="30">
   <label>Пауза между ошибками, секунд</label><input id="sRest" type="number" min="5" max="60">
+  <label>Старт съёмки</label>
+  <select id="sAuto"><option value="1">Сам, когда кадр готов 3 секунды</option><option value="0">Только кнопкой «Готов» или пультом</option></select>
   <label>Подсказки голосом</label>
   <select id="sVoice"><option value="1">Включены</option><option value="0">Выключены</option></select>
   <label>Копия видео на телефон</label>
@@ -130,12 +146,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
   <div class="level" id="level"><i></i></div>
   <div class="hud"><b id="hEx"></b><span id="hErr"></span><em id="sPlace"></em></div>
   <div class="link" id="hLink"></div>
+  <div class="pg" id="hPg"></div>
   <div class="tools"><button id="tLens">Камера ⟳</button><button id="tInfo">?</button></div>
   <div class="rec" id="rec">● REC <span id="recT"></span></div>
   <div class="mid" id="mid"></div>
   <div class="setup" id="setup">
     <div class="main warn" id="sMain">Ставим телефон…</div>
     <div class="chk" id="sChk"></div>
+    <div id="sScheme"></div>
   </div>
   <div class="bot" id="bot">
     <div class="hint" id="hint"></div>
@@ -209,11 +227,11 @@ const SETS = {
     ["oh_triceps","Разгибание рук из-за головы","Локти в стороны","Прогиб в пояснице","front","side","stand"],
     ["sit_up","Подъём корпуса","Рывком, тянешь шею","Неполная амплитуда","side","side","floor"]
   ]},
-  ok6: {title:"Правильно · 6 упражнений (уровень 2)", sub:"Одна правильная техника на упражнение, 8–10 повторов в спокойном темпе. Два телефона: спереди и сбоку. ≈12 мин. Нужно для уровня «Техника».", items:[
+  ok6: {title:"Правильно · уровень 2 (6 упражнений)", sub:"Правильная техника, спокойный темп. Два телефона: спереди и сбоку. ≈10 мин. Отжимания уже сняты 6.12 — их здесь нет, добавлена планка.", items:[
     ["ok_squat","Приседание","Правильная техника",null,"side",null,"stand",40],
     ["ok_goblet","Гоблет-присед","Правильная техника",null,"side",null,"stand",40],
     ["ok_lunge","Выпады","Правильная техника",null,"side",null,"stand",40],
-    ["ok_pushup","Отжимания","Правильная техника",null,"side",null,"floor",40],
+    ["ok_plank","Планка","Правильная техника",null,"side",null,"floor",30],
     ["ok_bridge","Ягодичный мост","Правильная техника",null,"side",null,"floor",40],
     ["ok_crunch","Скручивания","Правильная техника",null,"side",null,"floor",40]
   ]},
@@ -224,6 +242,39 @@ const SETS = {
   ]}
 };
 const VIEW = {front:"спереди", side:"сбоку 90°", d45:"спереди под 45°"};
+/* Одна строка «что делать» (7.12). Для ошибок без своей строки — общая: показать ошибку мягко. */
+const DO = {
+  ok_squat:"8–10 приседов: бёдра до параллели, колени над стопами, спина ровно.",
+  ok_goblet:"8–10 приседов с гантелью у груди: грудь вверх, локти между коленями.",
+  ok_lunge:"По 4–5 выпадов на каждую ногу: корпус прямо, колено над стопой.",
+  ok_plank:"Держи планку 30 с: тело в одну линию от плеч до пяток.",
+  ok_bridge:"8–10 подъёмов таза: наверху тело в прямую линию, пауза 1 с.",
+  ok_crunch:"10–12 скручиваний: руки у висков, голову руками не тянуть.",
+  u_squat:"8 приседов, как обычно.", u_pushup:"8 отжиманий, как обычно.", u_curl:"8 сгибаний, как обычно."
+};
+function doLine(j,k=0){if(j.free)return "Правильная техника, спокойный темп.";
+  const e=j.errs[k];if(/^Правильн/.test(e))return DO[j.code]||"8–10 повторов правильно, спокойный темп.";
+  return `Покажи ошибку «${e}» мягко, 6–8 повторов. При боли — стоп.`}
+/* Схема установки (вид сверху): человек в центре, телефоны — где стоят. Свой телефон (в связке) — зелёный, второй — белый. */
+function scheme(views,kind,mine){
+  const floor=kind!=="stand",P=floor?{front:[22,60],side:[110,104],d45:[34,104]}:{front:[110,106],side:[192,60],d45:[178,104]};
+  let g=`<svg class="scheme" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">`;
+  g+=floor?`<rect x="66" y="53" width="96" height="15" rx="7.5" fill="#5b6270"/><circle cx="57" cy="60.5" r="9" fill="#c9ced6"/>`
+          :`<rect x="88" y="54" width="44" height="12" rx="6" fill="#5b6270"/><circle cx="110" cy="60" r="9" fill="#c9ced6"/><path d="M104 70 L110 78 L116 70Z" fill="#c9ced6"/>`;
+  const cx=floor?110:110,cy=60;
+  [...new Set(views)].forEach((v,n)=>{const [x,y]=P[v],me=mine?v===mine:true,c=me?"#9fe870":"#e6e8ec";
+    g+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    g+=`<rect x="${x-8}" y="${y-12}" width="16" height="24" rx="3" fill="${c}"/><text x="${x}" y="${y+5}" font-size="12" font-weight="800" text-anchor="middle" fill="#0f1115">${n+1}</text>`;
+    const lab=VIEW[v].replace(" 90°","").replace("спереди под 45°","45°"),ty=y>cy?y-17:y-17,tx=Math.min(198,Math.max(26,x));
+    g+=`<text x="${tx}" y="${y+27}" font-size="12" font-weight="700" text-anchor="middle" fill="${c}">${lab}</text>`});
+  return g+`</svg>`;
+}
+function schemeBox(it,kind){const K=KIND[kind];
+  return scheme(viewsOf(it),kind,link?link.role:null)+`<div class="small">Телефон ${K.orient==="portrait"?"вертикально":"горизонтально"} · ${K.height.split(" (")[0]} · ${K.dist.split(" (")[0]}</div>`}
+function viewsOf(it){ // всегда два телефона: спереди (или 45°) и сбоку; в связке — роли этого и второго
+  if(link){const other=(peer&&peer.role&&peer.role!==link.role)?peer.role:(link.role==="side"?"front":"side");return [link.role,other]}
+  const v=[it[4],it[5]].filter(Boolean);return [v.includes("d45")?"d45":"front","side"];
+}
 const KIND = {
   stand:{orient:"portrait", height:"90–100 см от пола (объектив на уровне таза)", dist:"2,5–3 м (3–4 шага)", target:[0.62,0.85], label:"стоя"},
   floor:{orient:"landscape", height:"30–40 см от пола (штатив низко)", dist:"2–2,5 м", target:[0.55,0.85], label:"на полу"},
@@ -232,7 +283,7 @@ const KIND = {
 function personSays(view){return view==="front"?"Встань лицом к телефону":view==="side"?"Встань к телефону боком (правым плечом)":"Встань к телефону на пол-оборота (45°)"}
 function placeText(view,kind){const K=KIND[kind];return `Телефон ${K.orient==="portrait"?"вертикально":"горизонтально"} · высота ${K.height} · ${K.dist} · ${VIEW[view]}`}
 
-const S = {dur:35, lead:10, rest:15, voice:1, aspect:"34", cam:null, copy:"0"};
+const S = {dur:35, lead:10, rest:15, voice:1, aspect:"34", cam:null, copy:"0", auto:"1"};
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 Object.assign(S, store.get("eyveo_shoot_s",{}));
 let done = store.get("eyveo_shoot_done",{});
@@ -264,18 +315,31 @@ function renderHome(){
   for(const k of Object.keys(SETS)){const s=SETS[k],n=s.items.filter(i=>done[k+":"+i[0]]).length;
     add(k,s.title,`Снято ${n} из ${s.items.length}`,n===s.items.length?"✓":s.items.length)}
   add("free","Образец для анимации","Правильная техника для эталонов: любое упражнение; лучше двумя телефонами","+");
-  renderLinkInfo();
+  renderLinkInfo();renderHero();
+}
+// Главная кнопка: текущий набор (последний открытый, иначе «Правильно · уровень 2») и следующее неснятое упражнение
+function nextUndone(k,after=-1){const it=SETS[k].items;for(let n=1;n<=it.length;n++){const i=(after+n)%it.length;if(!done[k+":"+it[i][0]])return i}return -1}
+function renderHero(){
+  const k=store.get("eyveo_shoot_cur","ok6"),set=SETS[k]||SETS.ok6,key=SETS[k]?k:"ok6",i=nextUndone(key),n=set.items.filter(x=>done[key+":"+x[0]]).length,h=$("hero");
+  if(i<0){h.innerHTML=`<div class="lbl">${set.title}</div><div class="ttl ok">Набор снят полностью ✓</div><div class="do">Выбери другой набор ниже.</div>`;return}
+  const it=set.items[i],j=jobFromItem(key,i);
+  h.innerHTML=`<div class="lbl">${set.title} · снято ${n} из ${set.items.length}</div><div class="prog"><i style="width:${100*n/set.items.length}%"></i></div>
+   <div class="ttl">${i+1}. ${it[1]}</div><div class="do">${doLine(j)}</div>${schemeBox(it,it[6])}
+   <button class="big" id="heroGo">▶ Снять</button>`;
+  $("heroGo").onclick=()=>{curSet=key;startJob(j)};
 }
 let curSet=null;
 function openSet(k){
-  curSet=k;const s=SETS[k];$("lTitle").textContent=s.title;$("lSub").textContent=s.sub;
+  curSet=k;store.set("eyveo_shoot_cur",k);const s=SETS[k];$("lTitle").textContent=s.title;$("lSub").textContent=s.sub;
   const box=$("items");box.innerHTML="";let n=0;
   s.items.forEach((it,i)=>{const id=k+":"+it[0],ok=!!done[id];if(ok)n++;
     const d=document.createElement("div");d.className="item"+(ok?" done":"");
-    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="t">${it[1]}<small>${it[3]?`1) ${it[2]} — ${VIEW[it[4]]} · 2) ${it[3]} — ${VIEW[it[5]]}`:`${it[2]} — ${VIEW[it[4]]}`} · ${KIND[it[6]].label}</small></div>`;
+    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="sc">${scheme(viewsOf(it),it[6],link?link.role:null)}</div><div class="t">${it[1]}<small>${it[3]?`1) ${it[2]} · 2) ${it[3]}`:it[2]}</small><span class="do">${doLine(jobFromItem(k,i))}</span></div>`;
     d.onclick=()=>startJob(jobFromItem(k,i));
     box.appendChild(d)});
-  $("lProg").style.width=(100*n/s.items.length)+"%";$("lCount").textContent=`Снято ${n} из ${s.items.length}`;
+  $("lProg").style.width=(100*n/s.items.length)+"%";$("lCount").textContent=`Снято ${n} из ${s.items.length} · осталось ${s.items.length-n}`;
+  const ni=nextUndone(k);$("btnStart").style.display=ni<0?"none":"";$("btnStart").textContent=n?`▶ Продолжить: ${s.items[ni<0?0:ni][1]}`:"▶ Начать";
+  $("btnStart").onclick=()=>{if(ni>=0)startJob(jobFromItem(k,ni))};
   show("list");
 }
 function jobFromItem(k,i){const it=SETS[k].items[i];
@@ -286,10 +350,10 @@ $("fGo").onclick=()=>{const nm=$("fName").value.trim()||"Упражнение",v
   startJob({set:"ref",code:translit(nm),name:nm,errs:[`Правильная техника, ${reps} повторов, спокойный темп`],views:[vw],kind,dur:Math.max(20,reps*5+5),free:true})};
 
 $("btnSettings").onclick=()=>{
-  $("sDur").value=S.dur;$("sLead").value=S.lead;$("sRest").value=S.rest;$("sVoice").value=S.voice;$("sAspect").value=S.aspect;$("sCopy").value=S.copy;renderCloud();
+  $("sAuto").value=S.auto;$("sDur").value=S.dur;$("sLead").value=S.lead;$("sRest").value=S.rest;$("sVoice").value=S.voice;$("sAspect").value=S.aspect;$("sCopy").value=S.copy;renderCloud();
   $("sInfo").innerHTML=`Камера: ${navigator.mediaDevices?'<span class="ok">доступна</span>':'<span class="warn">нет доступа — открой страницу по https в Chrome/Safari</span>'}<br>Голос: ${ruVoice?'<span class="ok">русский найден</span>':'<span class="warn">русский голос не найден — будут сигналы и надписи</span>'}<br>Запись: ${pickMime()||'<span class="warn">не поддерживается</span>'}<br>Экран не гаснет: ${"wakeLock" in navigator?'<span class="ok">да</span>':'<span class="warn">нет — увеличь время отключения экрана в настройках телефона</span>'}`;
   renderLinkBox();show("settings")};
-$("sSave").onclick=()=>{S.dur=+$("sDur").value||35;S.lead=+$("sLead").value||10;S.rest=+$("sRest").value||15;S.voice=+$("sVoice").value;S.aspect=$("sAspect").value;S.copy=$("sCopy").value;store.set("eyveo_shoot_s",S);renderHome();show("home")};
+$("sSave").onclick=()=>{S.dur=+$("sDur").value||35;S.lead=+$("sLead").value||10;S.rest=+$("sRest").value||15;S.voice=+$("sVoice").value;S.aspect=$("sAspect").value;S.copy=$("sCopy").value;S.auto=$("sAuto").value;store.set("eyveo_shoot_s",S);renderHome();show("home")};
 $("sReset").onclick=()=>{if(!confirm("Сбросить все отметки «снято»?"))return;done={};store.set("eyveo_shoot_done",done);renderHome();show("home")};
 
 /* ---------- Bluetooth-пульт ---------- */
@@ -312,8 +376,19 @@ let chan=null, peer=null, peerReady=false;
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"eyveo-shoot-auth"}});
 /* ---------- Загрузка в проект (вариант 1, 6.12): закрытая папка shoot-raw, вход аккаунтом EYVEO основателя ---------- */
 let user=null;
-sb.auth.getSession().then(({data})=>{user=data.session?.user||null;renderLinkInfo()});
-sb.auth.onAuthStateChange((_e,sess)=>{user=sess?.user||null;renderLinkInfo()});
+sb.auth.getSession().then(({data})=>{user=data.session?.user||null;renderLinkInfo();syncDone()});
+sb.auth.onAuthStateChange((_e,sess)=>{const had=!!user;user=sess?.user||null;renderLinkInfo();if(user&&!had)syncDone()});
+/* 7.12: «снято» берётся из проекта — по файлам, которые дошли до закрытой папки (видно на обоих телефонах и в проекте).
+   Упражнение снято, когда есть все его подходы (ERR1+ERR2, или OK/ERR). */
+async function syncDone(){
+  if(!user)return;let r;try{r=await sb.rpc("shoot_done")}catch(e){return}if(r.error||!r.data)return;
+  const names=r.data.map(x=>x.fname);let ch=false;
+  for(const k of Object.keys(SETS))SETS[k].items.forEach(it=>{
+    const tags=it[3]?["ERR1","ERR2"]:[(k==="user"||k==="ok6")?"OK":"ERR"];
+    const ok=tags.every(t=>{const re=new RegExp("^"+k+"_\\d\\d_"+it[0]+"_"+t+"_");return names.some(n=>re.test(n))});
+    if(ok&&!done[k+":"+it[0]]){done[k+":"+it[0]]=1;ch=true}});
+  if(ch){store.set("eyveo_shoot_done",done);if($("home").classList.contains("on"))renderHome();else if($("list").classList.contains("on")&&curSet)openSet(curSet)}
+}
 function renderCloud(){
   const b=$("cloudBox");
   if(user){b.innerHTML=`<span class="ok">☁ Включена</span>: ${user.email}. Каждое видео сразу уходит в закрытую папку проекта — Claude берёт его оттуда сам.<button class="sec" id="cOut">Выйти</button>`;
@@ -333,7 +408,7 @@ async function upload(blob,fname,job,row){
   for(let attempt=1;attempt<=3;attempt++){
     row.textContent=`☁ ${fname}: загружается${attempt>1?" (попытка "+attempt+")":""}…`;
     const {error}=await sb.storage.from("shoot-raw").upload(path,blob,{contentType:blob.type,upsert:false});
-    if(!error){row.innerHTML=`<span class="ok">☁ ${fname}: в проекте ✓</span>`;return true}
+    if(!error){row.innerHTML=`<span class="ok">☁ ${fname}: в проекте ✓</span>`;syncDone();return true}
     if(/exists|Duplicate/i.test(error.message)){row.innerHTML=`<span class="ok">☁ ${fname}: уже в проекте ✓</span>`;return true}
     await sleep(3000*attempt);
   }
@@ -421,8 +496,11 @@ $("tLens").onclick=async()=>{if(busy||cams.length<2)return;camIdx=(camIdx+1)%cam
 $("tInfo").onclick=()=>{const K=KIND[job.kind];alert(`Как поставить телефон:\n• ${K.orient==="portrait"?"Вертикально":"Горизонтально"}, ровно, без наклона (кружок-уровень в центре должен стать зелёным).\n• Высота объектива: ${K.height}.\n• Расстояние: ${K.dist}.\n• ${personSays(curView)}.\n• Свет спереди или сбоку, не из окна за спиной.\n• В кадре только ты.\n\nКамера: ${cams[camIdx]?.label||"основная"}. Если кадр «приближен» — нажми «Камера ⟳» и выбери, где шире.`)};
 
 async function startJob(j,fromPeer){
-  job=j;clearFiles();goResolve=null;abort=false;readySaid=false;lastMain="";
-  $("hEx").textContent=j.name;$("pick").style.display=j.errs.length>1?"":"none";$("pick").value="all";
+  job=j;clearFiles();goResolve=null;abort=false;readySaid=false;lastMain="";nextCancel();autoArmed=true;
+  if(!j.free&&SETS[j.set]){curSet=j.set;store.set("eyveo_shoot_cur",j.set);const it=SETS[j.set].items,n=it.filter(x=>done[j.set+":"+x[0]]).length;
+    $("hPg").style.display="none";$("hEx").textContent=`${j.idx+1}/${it.length} · ${j.name}`;
+    $("sScheme").innerHTML=schemeBox(it[j.idx],j.kind)}else{$("hPg").style.display="none";$("sScheme").innerHTML=""}
+  if(j.free||!SETS[j.set])$("hEx").textContent=j.name;$("pick").style.display=j.errs.length>1?"":"none";$("pick").value="all";
   showErr(0);$("mid").textContent="";$("hint").textContent="";$("cGo").textContent="Готов";$("cGo").style.display="";$("cBack").textContent="Назад";
   $("bot").style.display="";$("setup").style.display="";$("cam").classList.add("on");updLinkHud();
   if(!fromPeer&&link)send({type:"open",job:j});
@@ -435,12 +513,13 @@ async function startJob(j,fromPeer){
 let curView="front";
 function showErr(k){
   const j=job;$("hErr").textContent=j.errs.length>1?`Ошибка ${k+1} из ${j.errs.length}: ${j.errs[k]}`:j.errs[0];
-  curView=myView(k);$("sPlace").textContent=placeText(curView,j.kind)+" · "+personSays(curView).toLowerCase();
+  curView=myView(k);$("sPlace").innerHTML=`<b style="font-size:16px;color:#fff">${doLine(j,k)}</b><br>`+personSays(curView)+` · ${VIEW[curView]}`;
 }
 function stopCam(){$("cam").classList.remove("on");busy=false;try{speechSynthesis.cancel()}catch(e){}
   stopPose();stopMotion();
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}try{wake?.release()}catch(e){}wake=null;clearFiles()}
-$("cBack").onclick=()=>{if(busy){abort=true;send({type:"stop"});if(goResolve){const r=goResolve;goResolve=null;r()}if(recWait){const r=recWait;recWait=null;r()}return}
+$("cBack").onclick=()=>{if(nextPending){nextCancel();$("hint").textContent="Остаёмся. «Снять заново» — повторить этот подход.";$("cGo").textContent="Снять заново";$("cBack").textContent="К списку";autoArmed=false;return}
+  if(busy){abort=true;send({type:"stop"});if(goResolve){const r=goResolve;goResolve=null;r()}if(recWait){const r=recWait;recWait=null;r()}return}
   stopCam();curSet&&!job.free?openSet(curSet):(renderHome(),show("home"))};
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&$("cam").classList.contains("on")){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}});
 
@@ -537,12 +616,14 @@ function renderChecks(c){
     it("размер",c.person?c.sizeOk:null),it("высота",c.person?c.heightOk:null),it(VIEW[curView],c.person?c.viewOk:null)].join(""):"";
   const lv=c&&c.lv,L=$("level");
   if(lv){L.style.display="";L.classList.toggle("ok",lv.ok);const i=L.firstChild;i.style.left=(25+Math.max(-22,Math.min(22,lv.roll*2)))+"px";i.style.top=(25+Math.max(-22,Math.min(22,lv.pitch*2)))+"px"}else L.style.display="none";
-  $("frameBox").classList.toggle("ok",ok);
+  $("frameBox").classList.toggle("ok",ok);$("setup").classList.toggle("ready",ok);
   if(link&&ok!==lastReadySent){lastReadySent=ok;send({type:"ready",ok})}
   if(busy)return;
   const now=Date.now();
   if(ok){if(!readySince)readySince=now;
-    if(now-readySince>1500&&!readySaid){readySaid=true;beep(1200,120);say(link&&!peerReady?"Кадр готов. Ждём второй телефон.":"Кадр готов. Нажми «Готов» или кнопку на пульте.")}}
+    if(now-readySince>1500&&!readySaid){readySaid=true;beep(1200,120);say(link&&!peerReady?"Кадр готов. Ждём второй телефон.":S.auto==="1"&&canAuto()?"Кадр готов. Начинаю.":"Кадр готов. Нажми «Готов» или кнопку на пульте.")}
+    // 7.12: старт сам — кадр готов 3 с подряд (в связке — у обоих), начинает ведущий телефон, один раз за открытие упражнения
+    if(S.auto==="1"&&autoArmed&&canAuto()&&now-readySince>3000&&(!link||peerReady)&&!goResolve&&!nextPending){autoArmed=false;warnedFrame=true;pressGo()}}
   else{readySince=0;readySaid=false;
     if(m!==lastMain&&now-lastSaid>3500){lastMain=m;lastSaid=now;say(m)}}
 }
@@ -560,9 +641,12 @@ function drawOverlay(people,c){
 }
 
 /* ---------- Съёмка ---------- */
-let goResolve=null,warnedFrame=false;
+let goResolve=null,warnedFrame=false,autoArmed=true,nextPending=null;
+function canAuto(){return !job.free&&(!link||link.lead)}
+function nextCancel(){if(nextPending){nextPending.cancel=true;nextPending=null}}
 function waitGo(){return new Promise(r=>{goResolve=r;$("cGo").textContent="Готов";$("cGo").style.display=""})}
 function pressGo(){
+  if(nextPending){const np=nextPending;nextPending=null;np.now=true;return}
   if(goResolve){const r=goResolve;goResolve=null;$("cGo").style.display="none";if(link)send({type:"next"});r();return}
   if(busy||!stream)return;
   const ok=lastPose&&mainAdvice(evalFrame(lastPose,$("v").videoWidth,$("v").videoHeight))[1];
@@ -601,6 +685,19 @@ async function runShoot(pick){
   }finally{busy=false;recording=false;$("cGo").style.display="";$("cGo").textContent=abort?"Готов":"Снять заново";$("cBack").textContent=abort?"Назад":"К списку";
     $("setup").style.display="";readySaid=false;
     $("hint").textContent=abort?"Остановлено. Можно начать заново.":(user&&S.copy!=="1"?"Видео уходят в проект — под каждым будет «☁ в проекте ✓».":isIOS?"Нажми «Сохранить» под каждым видео → «Сохранить видео».":"Сохранено в «Загрузки». Если файла нет — нажми на его название.");$("rec").classList.remove("on")}
+  autoArmed=false;
+  if(!abort&&pick==="all")autoNext();
+}
+// 7.12: сам переходит к следующему неснятому упражнению набора через 8 с («Дальше сейчас» / пульт — сразу; «Остаться» — отмена)
+async function autoNext(){
+  if(job.free||!SETS[job.set]||(link&&!link.lead))return;
+  const k=job.set,i=nextUndone(k,job.idx);
+  if(i<0){$("hint").textContent="Набор снят полностью ✓";$("cBack").textContent="К списку";await say("Весь набор снят. Спасибо!");return}
+  const it=SETS[k].items[i],np={cancel:false,now:false};nextPending=np;
+  $("cGo").textContent="Дальше сейчас";$("cBack").textContent="Остаться";say(`Дальше: ${it[1]}.`);
+  for(let t=8;t>0&&!np.cancel&&!np.now;t--){$("hint").textContent=`Дальше: ${it[1]} — через ${t} с`;await sleep(1000)}
+  if(np.cancel)return;nextPending=null;
+  startJob(jobFromItem(k,i));
 }
 async function record(sec,startPhrase,tag,errText){
   const mime=pickMime();const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined);const chunks=[];
@@ -641,7 +738,7 @@ function p2(n){return String(n).padStart(2,"0")}
 function translit(s){const m={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};
   return s.toLowerCase().split("").map(c=>m[c]??c).join("").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
 renderHome();
-window.__shoot={evalFrame,mainAdvice,KIND,setJob:j=>{job=j;curView=j.views[0]},get landmarker(){return landmarker},loadPose,get lastPose(){return lastPose}};
+window.__shoot={autoNext,syncDone,get job(){return job},evalFrame,mainAdvice,KIND,setJob:j=>{job=j;curView=j.views[0]},get landmarker(){return landmarker},loadPose,get lastPose(){return lastPose}};
 </script>
 </body>
 </html>
