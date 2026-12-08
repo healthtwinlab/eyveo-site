@@ -12,11 +12,15 @@
 <a class="btn btn-primary btn-sm" href="mailto:hello@eyveo.app?subject=EYVEO%20Beta-Test&body=Hallo%20EYVEO-Team%2C%0A%0Aich%20m%C3%B6chte%20die%20App%20testen.%0AMein%20Handy%3A%20(Android%20%2F%20iPhone)%0A">Beta-Tester werden</a>
 </div></header>
 <main class="legal"><h1>Datenschutzerklärung</h1>
-<p>Stand: 01.12.2026 · Version 0.1 (Testphase)</p>
+<!-- П11 (claude/20m): Stand = Datum der Veröffentlichung, zusammen mit der App-Version 0.37+ setzen -->
+<p>Stand: [Datum der Veröffentlichung] · Version 0.2 (Testphase)</p>
 <p>Diese Datenschutzerklärung gilt für die App „EYVEO“ (Android, iOS) und die Website eyveo.app. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wozu, auf welcher Rechtsgrundlage, an wen wir sie weitergeben und welche Rechte Sie haben.</p>
 <h2>1. Verantwortlicher</h2>
 <p>Ivan Sudak, Einzelunternehmer · Schillerstraße 22, 06712 Zeitz, Deutschland · E-Mail: datenschutz@eyveo.app · Telefon: +49 1521 1096249</p>
 <p>Einen Datenschutzbeauftragten haben wir derzeit nicht benannt, da die gesetzlichen Voraussetzungen (Art. 37 DSGVO, § 38 BDSG) nach unserer Einschätzung nicht vorliegen. Datenschutzanfragen richten Sie bitte an die oben genannte E-Mail-Adresse.</p>
+<!-- П1 (claude/20m) — ERST nach Vertrag mit dem DSB einsetzen (Absatz oben ersetzen), Daten aus dem Vertrag:
+<p>Datenschutzbeauftragter: [Name / Firma], [Anschrift], E-Mail: [Adresse]. Sie können sich bei allen Fragen zum Datenschutz direkt und auch vertraulich an unseren Datenschutzbeauftragten wenden.</p>
+-->
 <h2>2. Das Wichtigste in Kürze</h2>
 <ul>
 <li>Ihre Daten werden in der EU gespeichert (Rechenzentrum Frankfurt am Main).</li>
@@ -56,8 +60,8 @@
 <td>Nein</td>
 </tr>
 <tr>
-<td>Allergien in KI-Empfehlungen berücksichtigen</td>
-<td>Allergien, Unverträglichkeiten</td>
+<td>Ernährungsangaben für die KI</td>
+<td>Ernährungsform, Allergien, Unverträglichkeiten, ausgeschlossene Lebensmittel</td>
 <td>Menüs ohne problematische Lebensmittel, Warnung bei Foto-Analyse</td>
 <td>Ja</td>
 </tr>
@@ -93,9 +97,30 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Weitere Einwilligung (keine Gesundheitsdaten):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Einwilligung in der App</th>
+<th>Welche Daten</th>
+<th>Wofür</th>
+<th>Rechtsgrundlage</th>
+<th>An die KI?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EVision+ und Google ML Kit</td>
+<td>technische Nutzungsdaten der Bibliothek (Geräte- und App-Informationen, Kennungen wie die Firebase-Installations-ID, Konfiguration, Leistungswerte, Fehlercodes); keine Bilder</td>
+<td>Bewegungserkennung auf dem Gerät; Google: Diagnose und Nutzungsstatistik</td>
+<td>Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG), jederzeit widerrufbar unter „Einwilligungen“</td>
+<td>Nein</td>
+</tr>
+</tbody>
+</table>
 <p>Ohne diese Einwilligungen funktioniert die App weiter; nur die jeweilige Funktion steht nicht zur Verfügung. Sie können jede Einwilligung unter <strong>Profil → Daten und Konto → Einwilligungen</strong> widerrufen. Nach dem Widerruf löschen wir die betroffenen Daten; die Rechtmäßigkeit der Verarbeitung bis zum Widerruf bleibt unberührt (Art. 7 Abs. 3 DSGVO). Wir speichern, wann Sie eine Einwilligung erteilt oder widerrufen haben, um dies nachweisen zu können (Art. 7 Abs. 1 DSGVO).</p>
 <h2>6. KI-Funktionen</h2>
-<p>EYVEO nutzt künstliche Intelligenz. Sie erkennen KI-Inhalte daran, dass sie als EyveoCoach oder als „KI-Analyse“ gekennzeichnet sind. EyveoCoach ist ein KI-System, kein Mensch.</p>
+<p>Mit Ihrer Einwilligung übermittelt die App an Vertex AI (Anbieter: Google Cloud EMEA Limited, Irland; Verarbeitung in der EU): Texte und diktierte Texte, Fotos und Videos, die Sie senden, einschließlich Gesundheitsangaben, die Sie selbst eingeben; Angaben aus Ihrem Profil (Geschlecht, Alter, Ziel und Zeitraum, Trainingslevel, -ort, -häufigkeit und -dauer, Aktivität, Mahlzeiten pro Tag, Ausstattung) und Ihrem Verlauf (Trainings der letzten 7 Tage, Sätze der letzten 21 Tage, Essen und Wasser des laufenden Tages, Vorräte, Technikfehler); Körperdaten, Ernährungsangaben, Befinden und Nahrungsergänzungsmittel nur mit Ihrer gesonderten Einwilligung. Sie erkennen KI-Inhalte daran, dass sie als EyveoCoach oder als „KI-Analyse“ gekennzeichnet sind. EyveoCoach ist ein KI-System, kein Mensch.</p>
 <table>
 <thead>
 <tr>
@@ -112,7 +137,7 @@
 </tr>
 <tr>
 <td>Foto-Analyse von Mahlzeiten</td>
-<td>Foto, Ernährungsweise, Allergien nur mit Einwilligung</td>
+<td>Foto; Ernährungsform, ausgeschlossene Lebensmittel und Allergien nur mit Einwilligung</td>
 <td>Ergebnis im Ernährungstagebuch; Foto wird nicht gespeichert</td>
 </tr>
 <tr>
@@ -133,12 +158,18 @@
 </tbody>
 </table>
 <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO; für gesundheitsbezogene Angaben Ihre Einwilligung nach Abschnitt 5.</p>
-<p><strong>Anbieter:</strong> Google (Abschnitt 13). Für die KI-Funktionen (EyveoCoach, EYVEO Chef, Erkennung von Speisen, Etiketten und Geräten) nutzen wir Vertex AI von Google Cloud als Auftragsverarbeiter (Art. 28 DSGVO). Die Inhalte, die Sie dafür übermitteln (Texte, Fotos, Videos und – nur mit Ihrer Einwilligung – Angaben zu Körperdaten, Allergien, Befinden und Nahrungsergänzungsmitteln), werden in Rechenzentren in der EU verarbeitet und nicht gespeichert, nachdem die Antwort erzeugt wurde. Google verwendet diese Inhalte nicht zum Training eigener Modelle. Ein Zugriff durch Google LLC (USA) zu Support- oder Sicherheitszwecken kann nicht vollständig ausgeschlossen werden; dafür gelten das EU-U.S. Data Privacy Framework und Standardvertragsklauseln.</p>
+<p><strong>Anbieter:</strong> Google (Abschnitt 13). Für die KI-Funktionen (EyveoCoach, EYVEO Chef, Erkennung von Speisen, Etiketten und Geräten) nutzen wir Vertex AI von Google Cloud als Auftragsverarbeiter (Art. 28 DSGVO). Die Inhalte, die Sie dafür übermitteln (Texte, Fotos, Videos und – nur mit Ihrer Einwilligung – Angaben zu Körperdaten, Allergien, Befinden und Nahrungsergänzungsmitteln), werden in Rechenzentren in der EU verarbeitet. Google nutzt sie nicht zum Training eigener Modelle; zum Schutz vor Missbrauch kann Google Anfragen vorübergehend speichern. Ein Zugriff durch Google LLC (USA) zu Support- oder Sicherheitszwecken kann nicht vollständig ausgeschlossen werden; dafür gelten das EU-U.S. Data Privacy Framework und Standardvertragsklauseln.</p>
 <p><strong>Bitte beachten:</strong> KI-Antworten können fehlerhaft sein. Sie sind allgemeine Fitness- und Ernährungsinformationen und ersetzen keine ärztliche, therapeutische oder ernährungsmedizinische Beratung. Es findet keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO statt, die Ihnen gegenüber rechtliche Wirkung entfaltet.</p>
+<p><strong>Ernährungsangaben:</strong> Ernährungsform, Allergien, Unverträglichkeiten und ausgeschlossene Lebensmittel (z. B. „ohne Schweinefleisch“) übermitteln wir nur mit Ihrer gesonderten Einwilligung „Ernährungsangaben für die KI“ an Google Vertex AI (EU), ausschließlich für Rezeptvorschläge und Ernährungshinweise. Solche Angaben können indirekt auf Gesundheit oder religiöse bzw. weltanschauliche Überzeugungen schließen lassen; Rechtsgrundlage ist Ihre ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), jederzeit widerrufbar unter „Einwilligungen“.</p>
+<p><strong>Mein Gym:</strong> Fotos oder Videos Ihres Trainingsraums übermitteln wir zur Erkennung der Geräte an die KI (Google Vertex AI, EU). Bitte filmen Sie keine anderen Personen. Geraten andere Personen dennoch ins Bild, verarbeiten wir dies auf Grundlage unseres berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO) nur zur Geräteerkennung; die KI wird angewiesen, Personen nicht zu beschreiben. Wir speichern die Aufnahmen nicht; zur Verarbeitung bei Google gilt Abschnitt 6.</p>
 <p><strong>Fotos und Videos mit anderen Personen:</strong> Bitte nehmen Sie keine anderen Personen auf, insbesondere im Fitnessstudio. Beachten Sie die Hausordnung Ihres Studios.</p>
 <h2>7. Kamera: EVision+ (Technik-Erkennung)</h2>
 <p>EVision+ wertet das Kamerabild ausschließlich auf Ihrem Gerät aus (Google ML Kit, läuft lokal). Das Video wird weder gespeichert noch an uns oder Dritte übertragen. In Ihrem Konto gespeichert werden nur die Ergebnisse: Anzahl der Wiederholungen, erkannte Technikfehler und Prozentwerte. Standbilder speichern wir nur mit Ihrer Einwilligung (Abschnitt 5).</p>
-<p>Hinweis zu Google ML Kit: Auch wenn die Bildanalyse lokal läuft, sendet die ML-Kit-Bibliothek technische Angaben an Google (Google Ireland Ltd. / Google LLC): Gerätehersteller, Modell, Betriebssystem, App-Paketname und -Version, eine Installationskennung, Leistungswerte (z. B. Laufzeit) und Fehlercodes. Bilder und Ergebnisse der Analyse werden dabei nicht übertragen. Google nutzt diese Angaben für Diagnose und Nutzungsstatistik der Bibliothek. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer stabil funktionierenden Kameraanalyse); Sie können dem nach Art. 21 DSGVO widersprechen. Für eine mögliche Übermittlung in die USA gilt das EU-U.S. Data Privacy Framework.</p>
+<!-- П6 (claude/20m, Text claude/20i «Р2», Punkt 4) — mit der App-Version mit Einwilligung E10 (ab 0.37) -->
+<p>Google ML Kit (EVision+): Nur wenn Sie beim ersten Start von EVision+ einwilligen, nutzt die App die Bibliothek Google ML Kit. Die Bewegungserkennung erfolgt auf Ihrem Gerät; Bilder und Videos werden nicht übertragen. ML Kit übermittelt an Google technische Daten (Geräte- und App-Informationen, Kennungen wie die Firebase-Installations-ID, Konfiguration, Leistungswerte, Fehlercodes) zur Diagnose und für Nutzungsstatistiken und lädt Konfigurationsdaten von Google (Firebase Remote Config). Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Für die Erhebung und Übermittlung sind wir gemeinsam mit Google verantwortlich; für die weitere Verarbeitung ist Google verantwortlich (policies.google.com/privacy). Eine Übermittlung in die USA ist möglich; Google LLC ist nach dem EU-US Data Privacy Framework zertifiziert. Sie können die Einwilligung jederzeit unter „Einwilligungen“ widerrufen; danach ist EVision+ deaktiviert.</p>
+<!-- П7 (claude/20i/20m) — ERST mit der App-Version, die die EVision+-Statistik sendet (noch nicht gebaut):
+<p>Nutzungsstatistik zu EVision+: Nur wenn Sie „Technische Berichte senden“ einschalten, übermittelt die App zusammengefasste Zählwerte zur Nutzung von EVision+ (Anzahl der Nutzungen je Übung und Stufe, manuelle Korrekturen der Zählung, Fälle, in denen die Kamera Sie nicht erkennt) ohne Kontodaten, Installations-ID, Videos oder Bilder an unseren Server bei Supabase (EU). Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Die Werte werden nach 12 Monaten gelöscht.</p>
+-->
 <p>Die Kamera nutzen wir erst, nachdem Sie die Berechtigung im System erteilt haben. Sie können sie jederzeit in den Geräteeinstellungen entziehen.</p>
 <h2>8. Spracheingabe</h2>
 <p>Für die Spracheingabe nutzt EYVEO die Spracherkennung Ihres Betriebssystems (Android: Google, iOS: Apple). Je nach Geräteeinstellung kann die Audioaufnahme vom Anbieter des Betriebssystems in dessen Cloud verarbeitet werden; dafür gelten dessen Datenschutzbestimmungen. EYVEO erhält nur den erkannten Text und speichert keine Audioaufnahmen. Die Mikrofon-Berechtigung ist freiwillig; Sie können stattdessen tippen.</p>
@@ -148,12 +179,16 @@
 <h2>10. Benachrichtigungen, Teilen und Trainingsvideos</h2>
 <ul>
 <li><strong>Erinnerungen</strong> (z. B. Einnahme von Nahrungsergänzungsmitteln) werden lokal auf Ihrem Gerät geplant.</li>
+<li><strong>Abendlicher Ernährungshinweis:</strong> Wenn Sie diese Funktion einschalten, prüft die App einmal täglich auf Ihrem Gerät, ob Ihnen bis zu Ihrem Tagesziel noch Eiweiß, Ballaststoffe oder Wasser fehlen, und zeigt gegebenenfalls eine Mitteilung an. Dafür werden keine Daten an uns oder an Dritte übermittelt. Sie können den Hinweis in den Einstellungen jederzeit ausschalten.</li>
 <li><strong>Teilen:</strong> Erfolge teilen Sie nur selbst über das Teilen-Menü Ihres Geräts. Die Karte enthält keine Gesundheitsdaten (kein Körpergewicht, keine Einschränkungen).</li>
 <li><strong>Trainingsvideos</strong> lädt die App beim ersten Abspielen von unserem Speicher in Frankfurt; dabei wird technisch Ihre IP-Adresse verarbeitet (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse an der Bereitstellung der Inhalte).</li>
 </ul>
 <h2>11. Testphase</h2>
 <p>Während der Testphase können Sie uns Rückmeldungen per E-Mail oder Messenger senden. Wir verwenden sie nur zur Verbesserung der App und löschen sie nach Abschluss der Auswertung, spätestens 6 Monate nach Ende der Testphase. Hinweise für Testnutzer: siehe gesonderte Testinformation.</p>
-<p>Absturz- und Fehlerberichte: Tritt in der App ein Absturz oder technischer Fehler auf, sendet die App einen Fehlerbericht an unseren Dienstleister Sentry (Functional Software, Inc., USA; Datenspeicherung in der EU, Frankfurt am Main). Der Bericht enthält nur technische Angaben: App-Version, Gerätemodell, Betriebssystem, Zeitpunkt, den technischen Fehlerverlauf (Stacktrace) und eine zufällige Installationskennung. Fotos, Gesundheitsangaben, Chatnachrichten, Ihr Name und Ihre E-Mail-Adresse werden nicht übermittelt; die Speicherung von IP-Adressen ist abgeschaltet. Zweck ist, Fehler zu erkennen und zu beheben (Art. 6 Abs. 1 lit. f DSGVO; berechtigtes Interesse an einer funktionsfähigen und sicheren App). Sie können die Berichte jederzeit in der App unter „Profil → Daten und Konto → Einwilligungen" → „Absturzberichte senden" ausschalten (in der derzeit russischsprachigen Oberfläche: „Согласия" → „Отправлять отчёты о сбоях") oder per E-Mail an datenschutz@eyveo.app widersprechen. Fehlerberichte werden nach höchstens 90 Tagen gelöscht. Mit Sentry besteht ein Auftragsverarbeitungsvertrag; für mögliche Zugriffe aus den USA gelten das EU-U.S. Data Privacy Framework bzw. Standardvertragsklauseln.</p>
+<p>Absturzberichte (Sentry): Nur wenn Sie in der App „Absturzberichte senden“ einschalten, übermittelt die App bei einem Absturz einen technischen Bericht an Sentry (Functional Software Inc., Speicherung in der EU) als Auftragsverarbeiter: Gerätemodell, Betriebssystem- und App-Version, Fehlerbeschreibung und eine zufällige Installations-ID. Name, E-Mail-Adresse und Inhalte aus der App werden nicht erfasst; die Speicherung von IP-Adressen ist deaktiviert. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Sie können sie jederzeit unter „Einwilligungen“ mit Wirkung für die Zukunft widerrufen. Die Berichte werden nach 90 Tagen gelöscht. Mit Sentry besteht ein Auftragsverarbeitungsvertrag; für mögliche Zugriffe aus den USA gelten das EU-US Data Privacy Framework bzw. Standardvertragsklauseln.</p>
+<!-- П8 (claude/20m) — ERST zusammen mit dem Feedback-Formular:
+<p>Beta-Feedback: Wenn Sie am Test teilnehmen und unser Feedback-Formular ausfüllen, speichern wir Ihre Antworten (Handytyp und -modell, getestete Funktionen, Ladezeit des ersten Videos, Ergebnis des Offline-Tests, Bewertung, Freitext, optional E-Mail-Adresse) bei Brevo (EU), um EYVEO zu verbessern. Bitte machen Sie im Formular keine Angaben zu Ihrer Gesundheit. Die E-Mail-Adresse nutzen wir nur, um auf Ihr Feedback zu antworten. Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). <strong>Widerspruchsrecht:</strong> Sie können dieser Verarbeitung jederzeit widersprechen (Art. 21 DSGVO) – per E-Mail an datenschutz@eyveo.app. Löschung nach Testende, spätestens nach 12 Monaten. Feedback über TestFlight geht zunächst an Apple und wird an uns weitergeleitet (Datenschutzerklärung von Apple).</p>
+-->
 <h2>12. Website</h2>
 <p>Beim Aufruf von eyveo.app verarbeitet unser Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem. Zweck ist die sichere Auslieferung der Website (Art. 6 Abs. 1 lit. f DSGVO). Die Website verwendet keine Cookies, keine Analyse- und keine Werbedienste. Hosting: GitHub Pages (GitHub Inc., USA; EU-US Data Privacy Framework / Standardvertragsklauseln). Die Domain wird bei Hostinger International Ltd. (Zypern, EU) verwaltet.</p>
 <p>Schriftarten, Bilder und Videos dieser Website liegen auf unserem eigenen Webspace und werden nicht von Dritten geladen. Die Startseite verwendet ein eigenes Skript ausschließlich für die Animation des Logos; es speichert nichts auf Ihrem Gerät, liest keine Daten aus und lädt keine Inhalte nach. Die Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste.</p>
@@ -189,9 +224,16 @@
 </tr>
 <tr>
 <td>Google Ireland Ltd. / Google LLC</td>
-<td>KI-Funktionen (Vertex AI, Google Cloud, Region EU) und ML Kit (technische Diagnose)</td>
-<td>EU; ML-Kit-Diagnose ggf. USA</td>
+<td>KI-Funktionen (Vertex AI, Google Cloud, Region EU)</td>
+<td>EU</td>
 <td>Auftragsverarbeitungsbedingungen von Google Cloud, EU-US Data Privacy Framework, Standardvertragsklauseln</td>
+</tr>
+<!-- П9: juristische Person Google für ML Kit und „gemeinsame Verantwortung“ vor Veröffentlichung vom Anwalt bestätigen (№237) -->
+<tr>
+<td>Google (ML Kit; Google LLC / Google Ireland Ltd. – Juristische Person wird vor Veröffentlichung bestätigt)</td>
+<td>technische Nutzungsdaten der Bewegungserkennung (keine Bilder), nur mit Einwilligung</td>
+<td>USA möglich</td>
+<td>gemeinsame Verantwortung für Erhebung und Übermittlung: wir holen Ihre Einwilligung ein und informieren Sie; Google ist für die weitere Verarbeitung verantwortlich (policies.google.com/privacy). Ihre Rechte können Sie bei uns geltend machen. EU-US Data Privacy Framework</td>
 </tr>
 <tr>
 <td>GitHub Inc., USA</td>
@@ -201,7 +243,7 @@
 </tr>
 <tr>
 <td>Sendinblue SAS (Brevo), Paris, Frankreich</td>
-<td>Versand von E-Mails der App sowie Anmeldung zum Beta-Test</td>
+<td>Versand von E-Mails der App sowie Anmeldung zum Beta-Test<!-- П9 mit dem Feedback-Formular ergänzen: „ und Beta-Feedback-Formular“ --></td>
 <td>EU; Unterauftragsverarbeiter teils USA</td>
 <td>Auftragsverarbeitungsvertrag (Teil der Brevo-Nutzungsbedingungen), Standardvertragsklauseln / EU-US Data Privacy Framework</td>
 </tr>
@@ -242,6 +284,16 @@
 <td>Video „Mein Studio“</td>
 <td>Sekunden bis Minuten, sofortige Löschung nach der Analyse</td>
 </tr>
+<!-- П10 (claude/20m) — Zeilen erst mit Statistik (П7) bzw. Feedback-Formular (П8):
+<tr>
+<td>Nutzungsstatistik EVision+ (ohne Nutzerkennung; IP-Adressen nur kurzzeitig in Server-Protokollen, Abschnitt 15)</td>
+<td>12 Monate</td>
+</tr>
+<tr>
+<td>Beta-Feedback</td>
+<td>bis Testende, spätestens 12 Monate</td>
+</tr>
+-->
 <tr>
 <td>Nachweis von Einwilligungen</td>
 <td>bis zu 3 Jahre nach Widerruf oder Kontolöschung (Nachweispflicht)</td>

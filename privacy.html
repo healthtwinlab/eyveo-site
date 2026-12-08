@@ -12,11 +12,15 @@
 <a class="btn btn-primary btn-sm" href="mailto:hello@eyveo.app?subject=EYVEO%20beta%20test&body=Hi%20EYVEO%20team%2C%0A%0AI%27d%20like%20to%20test%20the%20app.%0AMy%20phone%3A%20(Android%20%2F%20iPhone)%0A">Join the beta</a>
 </div></header>
 <main class="legal"><h1>Privacy Policy</h1>
-<p>Last updated: 01.12.2026 · Version 0.1 (test phase). In case of doubt, the German version prevails.</p>
+<!-- П11 (claude/20m): date = publication date, together with app version 0.37+ -->
+<p>Last updated: [publication date] · Version 0.2 (test phase). In case of doubt, the German version prevails.</p>
 <p>This privacy policy applies to the EYVEO app (Android, iOS) and the website eyveo.app. It explains which personal data we process, why, on what legal basis, who receives it and what rights you have.</p>
 <h2>1. Controller</h2>
 <p>Ivan Sudak, sole proprietor (Einzelunternehmer) · Schillerstraße 22, 06712 Zeitz, Germany · Email: datenschutz@eyveo.app · Phone: +49 1521 1096249</p>
 <p>We have not appointed a data protection officer because, in our assessment, the legal requirements (Art. 37 GDPR, Section 38 BDSG) are not met. Please send privacy requests to the email address above.</p>
+<!-- П1 (claude/20m) — ONLY after the DPO contract (replace the paragraph above), details from the contract:
+<p>Data protection officer: [name / company], [address], e-mail: [address]. You can contact our data protection officer directly and confidentially with any data protection question.</p>
+-->
 <h2>2. Summary</h2>
 <ul>
 <li>Your data is stored in the EU (data centre in Frankfurt am Main, Germany).</li>
@@ -50,8 +54,8 @@
 <td>No</td>
 </tr>
 <tr>
-<td>Consider allergies in AI recommendations</td>
-<td>allergies, intolerances</td>
+<td>Nutrition details for the AI</td>
+<td>diet type, allergies, intolerances, excluded foods</td>
 <td>menus without problem foods, warnings in photo analysis</td>
 <td>Yes</td>
 </tr>
@@ -87,9 +91,30 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Further consent (no health data):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Consent in the app</th>
+<th>Data</th>
+<th>Purpose</th>
+<th>Legal basis</th>
+<th>Sent to AI?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EVision+ and Google ML Kit</td>
+<td>technical usage data of the library (device and app information, identifiers such as the Firebase installation ID, configuration, performance values, error codes); no images</td>
+<td>motion recognition on the device; Google: diagnostics and usage statistics</td>
+<td>consent (Art. 6(1)(a) GDPR, Section 25(1) TDDDG), can be withdrawn at any time under “Consents”</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
 <p>The app keeps working without these consents; only the related feature is unavailable. You can withdraw any consent under <strong>Profile → Data and account → Consents</strong>. After withdrawal we delete the affected data; processing before the withdrawal remains lawful (Art. 7(3) GDPR). We record when you gave or withdrew consent so that we can demonstrate it (Art. 7(1) GDPR).</p>
 <h2>6. AI features</h2>
-<p>EYVEO uses artificial intelligence. AI content is labelled as EyveoCoach or “AI analysis”. EyveoCoach is an AI system, not a human.</p>
+<p>With your consent, the app sends to Vertex AI (provider: Google Cloud EMEA Limited, Ireland; processing in the EU): texts and dictated texts, photos and videos you send, including health information you enter yourself; details from your profile (sex, age, goal and timeframe, training level, place, frequency and duration, activity, meals per day, equipment) and your history (workouts of the last 7 days, sets of the last 21 days, food and water of the current day, pantry items, technique errors); body data, nutrition details, well-being and supplements only with your separate consent. AI content is labelled as EyveoCoach or “AI analysis”. EyveoCoach is an AI system, not a human.</p>
 <table>
 <thead>
 <tr>
@@ -106,7 +131,7 @@
 </tr>
 <tr>
 <td>Meal photo analysis</td>
-<td>photo, diet type, allergies only with consent</td>
+<td>photo; diet type, excluded foods and allergies only with consent</td>
 <td>result in your food diary; photo not stored</td>
 </tr>
 <tr>
@@ -126,12 +151,18 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Legal basis:</strong> Art. 6(1)(b) GDPR; for health-related information, your consent under section 5. <strong>Provider:</strong> Google (section 13). For the AI features (EyveoCoach, EYVEO Chef, recognition of meals, labels and equipment) we use Google Cloud's Vertex AI as a processor (Art. 28 GDPR). The content you send for this (texts, photos, videos and – only with your consent – body data, allergies, wellbeing and food supplements) is processed in data centres in the EU and is not stored after the response has been generated. Google does not use this content to train its own models. Access by Google LLC (USA) for support or security purposes cannot be completely ruled out; the EU-U.S. Data Privacy Framework and standard contractual clauses apply.</p>
+<p><strong>Legal basis:</strong> Art. 6(1)(b) GDPR; for health-related information, your consent under section 5. <strong>Provider:</strong> Google (section 13). For the AI features (EyveoCoach, EYVEO Chef, recognition of meals, labels and equipment) we use Google Cloud's Vertex AI as a processor (Art. 28 GDPR). The content you send for this (texts, photos, videos and – only with your consent – body data, allergies, wellbeing and food supplements) is processed in data centres in the EU. Google does not use it to train its own models; to prevent abuse, Google may store requests temporarily. Access by Google LLC (USA) for support or security purposes cannot be completely ruled out; the EU-U.S. Data Privacy Framework and standard contractual clauses apply.</p>
 <p><strong>Please note:</strong> AI answers may be wrong. They are general fitness and nutrition information and do not replace advice from a doctor, therapist or dietitian. No automated decision with legal or similarly significant effect within the meaning of Art. 22 GDPR takes place.</p>
+<p><strong>Nutrition details:</strong> We only send your diet type, allergies, intolerances and excluded foods (e.g. “no pork”) to Google Vertex AI (EU) with your separate consent “Nutrition details for the AI”, and only for recipe suggestions and nutrition tips. Such information may indirectly reveal health or religious or philosophical beliefs; the legal basis is your explicit consent (Art. 9(2)(a) GDPR), which you can withdraw at any time under “Consents”.</p>
+<p><strong>My Gym:</strong> we send photos or videos of your training space to the AI (Google Vertex AI, EU) to recognise the equipment. Please do not film other people. If other people are nevertheless in the picture, we process this on the basis of our legitimate interest (Art. 6(1)(f) GDPR) solely to recognise equipment; the AI is instructed not to describe people. We do not store the recordings; for processing at Google, see section 6.</p>
 <p><strong>Photos and videos of other people:</strong> please do not record other people, especially in a gym, and follow your gym’s house rules.</p>
 <h2>7. Camera: EVision+ (technique detection)</h2>
 <p>EVision+ analyses the camera image only on your device (Google ML Kit, running locally). The video is not stored and not transmitted to us or third parties. Only the results are saved to your account: number of reps, detected technique errors and percentages. Still images are stored only with your consent (section 5). The camera is used only after you grant the system permission, which you can revoke in your device settings at any time.</p>
-<p>Note on Google ML Kit: although the image analysis runs locally, the ML Kit library sends technical information to Google (Google Ireland Ltd. / Google LLC): device manufacturer, model, operating system, app package name and version, an installation ID, performance values (e.g. latency) and error codes. Images and analysis results are not sent. Google uses this information for diagnostics and usage statistics of the library. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in a reliably working camera analysis); you can object under Art. 21 GDPR. For any transfer to the USA, the EU-U.S. Data Privacy Framework applies.</p>
+<!-- П6 (claude/20m, text claude/20i «Р2», point 4) — with the app version with consent E10 (0.37+) -->
+<p>Google ML Kit (EVision+): Only if you consent when you first start EVision+ does the app use the Google ML Kit library. Movement recognition takes place on your device; images and videos are not transmitted. ML Kit sends technical data to Google (device and app information, identifiers such as the Firebase installation ID, configuration, performance values, error codes) for diagnostics and usage statistics, and downloads configuration data from Google (Firebase Remote Config). The legal basis is your consent (Art. 6(1)(a) GDPR, Section 25(1) TDDDG). We are jointly responsible with Google for the collection and transmission; Google is responsible for any further processing (policies.google.com/privacy). Data may be transferred to the USA; Google LLC is certified under the EU-US Data Privacy Framework. You can withdraw your consent at any time under “Consents”; EVision+ is then deactivated.</p>
+<!-- П7 (claude/20i/20m) — ONLY with the app version that sends EVision+ statistics (not built yet):
+<p>EVision+ usage statistics: Only if you turn on “Send technical reports”, the app sends aggregated counts about the use of EVision+ (number of uses per exercise and level, manual corrections of the count, cases where the camera does not detect you) to our server at Supabase (EU), without account data, installation ID, videos or images. The legal basis is your consent (Art. 6(1)(a) GDPR, Section 25(1) TDDDG). The values are deleted after 12 months.</p>
+-->
 <h2>8. Voice input</h2>
 <p>Voice input uses your operating system’s speech recognition (Android: Google, iOS: Apple). Depending on your device settings, the audio may be processed in the cloud by the operating system provider under its own privacy terms. EYVEO receives only the recognised text and does not store audio. Microphone permission is optional; you can type instead.</p>
 <h2>9. Health Connect and Apple Health</h2>
@@ -139,12 +170,16 @@
 <h2>10. Notifications, sharing and exercise videos</h2>
 <ul>
 <li><strong>Reminders</strong> (e.g. supplement intake) are scheduled locally on your device.</li>
+<li><strong>Evening nutrition tip:</strong> If you turn on this feature, the app checks once a day on your device whether you are still short of protein, fibre or water for your daily goal and, if so, shows a notification. No data is sent to us or to third parties for this. You can turn the tip off at any time in the settings.</li>
 <li><strong>Sharing:</strong> you share achievements yourself through your device’s share menu. The card contains no health data (no body weight, no limitations).</li>
 <li><strong>Exercise videos</strong> are downloaded from our storage in Frankfurt the first time you play them; this technically involves your IP address (Art. 6(1)(f) GDPR, legitimate interest in delivering the content).</li>
 </ul>
 <h2>11. Test phase</h2>
 <p>During the test phase you can send us feedback by email or messenger. We use it only to improve the app and delete it after evaluation, at the latest 6 months after the end of the test phase. See the separate tester information.</p>
-<p>Crash and error reports: If the app crashes or a technical error occurs, the app sends an error report to our service provider Sentry (Functional Software, Inc., USA; data stored in the EU, Frankfurt am Main, Germany). The report contains only technical information: app version, device model, operating system, time, the technical error trace (stack trace) and a random installation ID. Photos, health information, chat messages, your name and your email address are not sent; storage of IP addresses is switched off. The purpose is to detect and fix errors (Art. 6(1)(f) GDPR; legitimate interest in a working and secure app). You can switch the reports off at any time in the app under "Profile → Data and account → Consents" → "Send crash reports" (in the current Russian-language interface: "Согласия" → "Отправлять отчёты о сбоях") or object by email to datenschutz@eyveo.app. Error reports are deleted after 90 days at the latest. We have a data processing agreement with Sentry; for possible access from the USA, the EU-U.S. Data Privacy Framework or Standard Contractual Clauses apply.</p>
+<p>Crash reports (Sentry): Only if you turn on “Send crash reports” in the app, the app sends a technical report to Sentry (Functional Software Inc., storage in the EU) as a processor when it crashes: device model, operating system and app version, a description of the error and a random installation ID. Your name, email address and content from the app are not collected; storage of IP addresses is disabled. The legal basis is your consent (Art. 6(1)(a) GDPR, Section 25(1) TDDDG). You can withdraw it at any time for the future under “Consents”. Reports are deleted after 90 days. We have a data processing agreement with Sentry; for possible access from the USA, the EU-US Data Privacy Framework or Standard Contractual Clauses apply.</p>
+<!-- П8 (claude/20m) — ONLY together with the feedback form:
+<p>Beta feedback: If you take part in the test and fill in our feedback form, we store your answers (phone type and model, features tested, loading time of the first video, result of the offline test, rating, free text, optional e-mail address) at Brevo (EU) to improve EYVEO. Please do not include any health information in the form. We only use the e-mail address to reply to your feedback. The legal basis is our legitimate interest (Art. 6(1)(f) GDPR). <strong>Right to object:</strong> you can object to this processing at any time (Art. 21 GDPR) – by e-mail to datenschutz@eyveo.app. Deleted after the test, at the latest after 12 months. Feedback via TestFlight first goes to Apple and is forwarded to us (see Apple's privacy policy).</p>
+-->
 <h2>12. Website</h2>
 <p>When you visit eyveo.app, our hosting provider processes technically necessary data: IP address, date and time, page requested, browser and operating system, in order to deliver the website securely (Art. 6(1)(f) GDPR). The website uses no cookies, analytics or advertising services. Hosting: GitHub Pages (GitHub Inc., USA; EU-US Data Privacy Framework / Standard Contractual Clauses). The domain is managed by Hostinger International Ltd. (Cyprus, EU).</p>
 <p>Fonts, images and videos on this website are hosted on our own web space and are not loaded from third parties. The home page uses its own script solely to animate the logo; it does not store anything on your device, does not read any data and does not load any content. The website does not set cookies and does not use analytics or tracking services.</p>
@@ -180,9 +215,16 @@
 </tr>
 <tr>
 <td>Google Ireland Ltd. / Google LLC</td>
-<td>AI features (Vertex AI, Google Cloud, EU region) and ML Kit (technical diagnostics)</td>
-<td>EU; ML Kit diagnostics possibly USA</td>
+<td>AI features (Vertex AI, Google Cloud, EU region)</td>
+<td>EU</td>
 <td>Google Cloud data processing terms, EU-US Data Privacy Framework, Standard Contractual Clauses</td>
+</tr>
+<!-- П9: Google legal entity for ML Kit and “joint responsibility” to be confirmed by a lawyer before publication (№237) -->
+<tr>
+<td>Google (ML Kit)</td>
+<td>technical usage data of motion recognition (no images), only with consent</td>
+<td>USA possible</td>
+<td>joint responsibility for collection and transmission; EU-US Data Privacy Framework</td>
 </tr>
 <tr>
 <td>GitHub Inc., USA</td>
@@ -192,7 +234,7 @@
 </tr>
 <tr>
 <td>Sendinblue SAS (Brevo), Paris, France</td>
-<td>sending of app emails and beta test sign-up</td>
+<td>sending of app emails and beta test sign-up<!-- П9 with the feedback form: add “ and beta feedback form” --></td>
 <td>EU; some sub-processors in the USA</td>
 <td>data processing agreement (part of Brevo's terms of use), Standard Contractual Clauses / EU-US Data Privacy Framework</td>
 </tr>
@@ -233,6 +275,16 @@
 <td>“My Gym” video</td>
 <td>seconds to minutes, deleted immediately after analysis</td>
 </tr>
+<!-- П10 (claude/20m) — rows only with statistics (П7) / feedback form (П8):
+<tr>
+<td>EVision+ usage statistics (no user identifier; IP addresses only briefly in server logs, section 15)</td>
+<td>12 months</td>
+</tr>
+<tr>
+<td>Beta feedback</td>
+<td>until the end of the test, at the latest 12 months</td>
+</tr>
+-->
 <tr>
 <td>records of consent</td>
 <td>up to 3 years after withdrawal or account deletion</td>
