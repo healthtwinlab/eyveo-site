@@ -215,3 +215,15 @@ h1,h2,h3{hyphens:manual}
 .hud .top span span{background:none;padding:0;border-radius:0}.hud .top .evb{letter-spacing:.2em}.hud .top .be{margin-right:.08em}
 
 .ill{margin:14px 0 0;font-size:12px;color:var(--muted,#8aa3b3);text-align:center}
+
+/* 9.12 (пакет №17, claude/22f): SEO-страницы /technik — ✗/✓ различимы и без цвета (разная форма значка) */
+.technik .fehler{margin:18px 0;padding:14px 16px;border:1px solid #1f5864;border-radius:12px}
+.technik .fehler h2{margin:0 0 8px;font-size:1.15em}
+.technik .bad,.technik .good{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.technik .mk{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#050b12}
+.technik .bad .mk{background:#FF4D5E;border-radius:4px}
+.technik .good .mk{background:#3EE08F;border-radius:50%}
+.technik ol li{margin:6px 0}
+.technik .more{margin-top:22px;font-weight:700}
+.technik .disclaimer{font-size:.85em;color:var(--muted);margin-top:18px}
+.technik .tlist li{margin:8px 0}
