@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head>  <meta name="p:domain_verify" content="c5845d97691261dbfb64b4c493df2955"/>
+<html lang="de"><head>  <meta name="p:domain_verify" content="c5845d97691261dbfb64b4c493df2955"/>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beta-test EYVEO</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#050b12">
 <meta name="description" content="Закрытый бета-тест фитнес-приложения EYVEO · Закритий бета-тест фітнес-застосунку EYVEO">
@@ -21,13 +21,36 @@
 .ls{display:flex;gap:6px;margin-left:auto}.ls button{font:700 13px/1 var(--head);color:var(--muted);background:transparent;border:1px solid var(--line);padding:8px 12px;border-radius:99px;cursor:pointer}
 .ls button[aria-pressed="true"]{color:#03141a;background:var(--cyan);border-color:var(--cyan)}
 .js .beta[hidden]{display:none}
+.beta form .f{margin:0 0 14px}.beta label.t{display:block;font-weight:700;margin:0 0 6px}
+.beta input[type=email]{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.beta .ck{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;line-height:1.45;font-size:15px}.beta .ck input{margin-top:4px;flex:0 0 auto;width:18px;height:18px}
+.beta .rad{display:flex;gap:18px;font-size:15px}.beta .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.beta .msg{border:1px solid var(--cyan);border-radius:14px;padding:14px 16px;margin:0 0 16px;line-height:1.5}
+.beta button.btn{width:100%;justify-content:center;font-size:17px;padding:18px 22px;cursor:pointer}
 </style></head>
 <body>
 <header class="nav"><div class="wrap">
 <a class="brand" href="/" aria-label="EYVEO"><img src="/assets/media/eyveo-logo-sm.webp" alt="EYVEO" width="98" height="30"></a>
-<div class="ls" role="group" aria-label="Язык / Мова"><button type="button" data-set="ru" aria-pressed="true">RU</button><button type="button" data-set="uk" aria-pressed="false">UA</button></div>
+<div class="ls" role="group" aria-label="Sprache / Язык / Мова"><button type="button" data-set="de" aria-pressed="false">DE</button><button type="button" data-set="ru" aria-pressed="true">RU</button><button type="button" data-set="uk" aria-pressed="false">UA</button></div>
 </div></header>
 <main>
+<section class="beta" lang="de" data-l="de">
+<h1>Beta-Test: <span>jetzt vormerken</span></h1>
+<div class="msg" id="vmMsg" hidden></div>
+<form class="card" id="vmConfirm" method="post" hidden><p>Bitte bestätige deine E-Mail-Adresse.</p><button class="btn" type="submit">Anmeldung bestätigen</button></form>
+<p class="lead" id="vmLead">Die EYVEO-Beta startet, sobald die App bereit ist. Die Plätze sind begrenzt; wir laden schrittweise ein. Trag dich ein – wir schreiben dir, wenn es losgeht.</p>
+<form class="card" id="vmForm" method="post" action="https://znkqenpntptzgcbocide.supabase.co/functions/v1/beta-signup">
+<input type="hidden" name="lang" value="de">
+<div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="f"><label class="t" for="vmMail">E-Mail</label><input id="vmMail" type="email" name="email" required autocomplete="email" maxlength="254"></div>
+<div class="f"><span class="t">Gerät (freiwillig)</span><div class="rad"><label><input type="radio" name="platform" value="android"> Android</label><label><input type="radio" name="platform" value="ios"> iPhone</label></div></div>
+<label class="ck"><input type="checkbox" name="adult" value="1" required><span>Ich bin mindestens 18 Jahre alt.</span></label>
+<label class="ck"><input type="checkbox" name="consent" value="1" required><span>Ich möchte per E-Mail zum EYVEO-Beta-Test eingeladen werden und Infos zum Beta-Test erhalten. Diese Einwilligung kann ich jederzeit über den Abmeldelink in jeder E-Mail oder an datenschutz@eyveo.app widerrufen. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.</span></label>
+<label class="ck"><input type="checkbox" name="news" value="1"><span>Ich möchte außerdem Neuigkeiten zu EYVEO per E-Mail erhalten (neue Funktionen, App-Start, Angebote), höchstens 2× im Monat. Abmeldung jederzeit per Link in jeder E-Mail.</span></label>
+<button class="btn" type="submit">Für den Beta-Test vormerken</button>
+</form>
+<p class="small">EYVEO ist kein Medizinprodukt und ersetzt keine ärztliche Beratung. <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p>
+</section>
 <section class="beta" lang="ru" data-l="ru">
 <h1>Beta-test <span>EYVEO</span></h1>
 <p class="lead">Закрытый тест фитнес-приложения EYVEO готовится. Дату старта сообщим участникам по e-mail. Бесплатно. Интерфейс пока на русском. Мест ограниченное количество; запись не гарантирует участие.</p>
@@ -64,7 +87,20 @@
     d.lang=l;
   }
   var langs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'ru']);
-  var l=/^uk/i.test(langs[0]||'')?'uk':'ru';
+  var l=/^uk/i.test(langs[0]||'')?'uk':/^ru/i.test(langs[0]||'')?'ru':'de';
+  if(location.hash==='#de')l='de';
+  /* 10.12: результат формы «vormerken» (claude/20z §2) — показываем на немецком */
+  var q=new URLSearchParams(location.search), st=q.get('vormerken');
+  if(st){ l='de';
+    var M={pruefen:'Fast geschafft: Bitte bestätige deine E-Mail-Adresse über den Link in der E-Mail, die wir dir gerade geschickt haben.',
+      bestaetigt:'Danke! Du stehst auf der Beta-Liste. Die Plätze sind begrenzt – wir melden uns, sobald es losgeht.',
+      fehler:'Das hat leider nicht geklappt. Bitte prüfe deine E-Mail-Adresse und die Pflichtfelder und versuche es noch einmal.',
+      ungueltig:'Dieser Bestätigungslink ist ungültig oder schon benutzt. Trag dich bei Bedarf einfach noch einmal ein.',
+      abgemeldet:'Du bist abgemeldet. Deine Adresse ist gelöscht.'};
+    var m=document.getElementById('vmMsg'), f=document.getElementById('vmForm'), c=document.getElementById('vmConfirm');
+    if(st==='bestaetigen'&&/^[0-9a-f]{48}$/.test(q.get('t')||'')){ c.action='https://znkqenpntptzgcbocide.supabase.co/functions/v1/beta-signup?confirm='+q.get('t'); c.hidden=false; f.hidden=true; document.getElementById('vmLead').hidden=true; }
+    else if(M[st]){ m.textContent=M[st]; m.hidden=false; if(st!=='fehler'){ f.hidden=true; document.getElementById('vmLead').hidden=true; } }
+  }
   if(location.hash==='#ua')l='uk'; if(location.hash==='#ru')l='ru';
   set(l);
   for(var k=0;k<btns.length;k++) btns[k].addEventListener('click',function(){set(this.getAttribute('data-set'))});
