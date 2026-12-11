@@ -95,7 +95,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
   <h1>EYVEO · Съёмка</h1>
   <div class="card" id="linkInfo" style="display:none"></div>
   <div class="hero" id="hero"></div>
-  <h2>Все наборы</h2>
+  <h2>Категории</h2>
   <div id="sets"></div>
   <h2>Как это работает</h2>
   <p class="sub">1. Нажми большую кнопку — откроется камера и схема: куда поставить телефоны.<br>2. Встань в кадр. Когда рамка зелёная, съёмка начнётся сама (или кнопка «Готов» / пульт).<br>3. Делай то, что говорит голос. После подхода приложение само перейдёт к следующему упражнению.<br>Отметка «снято» ставится, когда видео дошло до проекта, — её видно на обоих телефонах.</p>
@@ -279,6 +279,28 @@ const SETS = {
     {code:"v_hammer",st:"гантели",name:"«Молотки»",ok:1,errs:[],kind:"stand",do:"Хлопок, 2 с стоять, 8 спокойных повторов."},
     {code:"v_side_bend",st:"гантель",name:"Наклоны в сторону стоя с гантелью",ok:1,errs:[],kind:"stand",do:"Хлопок, 2 с стоять, по 5 наклонов в каждую сторону."}
   ]},
+  /* 11.12 (claude/61d, Иван 11:39): ДОМ — 16 упражнений. Блок А (1–13): телефон 1 сбоку, телефон 2 спереди; блок Б (14–16):
+     новые для базы — ракурсы сбоку+45° или спереди+45°. Источник для категорий; отдельно на главной не показывается. */
+  dom61d: {title:"Дом · 61d", sub:"≈ 45 мин: коврик, 2 гантели, стул, 2 телефона.", hidden:true, src:true, items:[
+    {code:"h_squat",st:"без снаряда",name:"Присед без веса",ok:1,errs:[],kind:"stand",cams:["front","side"],do:"8 приседов, спокойно: бёдра до параллели, колени над стопами. Нужен ракурс спереди."},
+    {code:"h_goblet",st:"1 гантель",name:"Гоблет-присед",ok:1,errs:[],kind:"stand",cams:["front","side"],do:"8 приседов с гантелью у груди: грудь вверх, локти между коленями."},
+    {code:"h_lunge",st:"без снаряда",name:"Выпады",ok:1,errs:[],kind:"stand",cams:["front","side"],do:"По 4 выпада на каждую ногу: корпус прямо, колено над стопой."},
+    {code:"h_plank",st:"коврик",name:"Планка",ok:1,errs:[],kind:"floor",cams:["front","side"],dur:30,do:"Держи планку 30 с: тело в одну линию от плеч до пяток."},
+    {code:"h_bridge",st:"коврик",name:"Ягодичный мост",ok:1,errs:[],kind:"floor",cams:["front","side"],do:"8 подъёмов таза: наверху тело в прямую линию, пауза 1 с."},
+    {code:"h_crunch",st:"коврик",name:"Скручивания",ok:1,errs:[],kind:"floor",cams:["front","side"],do:"8 скручиваний: руки у висков, голову руками не тянуть."},
+    {code:"h_knee_pushup",st:"коврик",name:"Отжимания с колен",ok:1,errs:[],kind:"floor",cams:["front","side"],do:"8 отжиманий с колен: тело от колен до плеч в линию."},
+    {code:"h_situp",st:"коврик",name:"Подъём корпуса",ok:1,errs:[],kind:"floor",cams:["front","side"],do:"8 подъёмов корпуса, спокойно, без рывка."},
+    {code:"h_lat_raise",st:"гантели",name:"Махи гантелями в стороны",ok:1,errs:["Раскачка корпусом"],kind:"stand",cams:["front","side"],do:"8 махов: до уровня плеч, корпус неподвижен."},
+    {code:"h_curl",st:"гантели",name:"Сгибания рук с гантелями",ok:1,errs:["Локти уходят вперёд"],kind:"stand",cams:["front","side"],do:"8 сгибаний: локти прижаты к корпусу."},
+    {code:"h_hammer",st:"гантели",name:"«Молотки»",ok:1,errs:[],kind:"stand",cams:["front","side"],do:"8 сгибаний хватом «молот»: локти прижаты."},
+    {code:"h_db_rdl",st:"гантели",name:"Румынская тяга с гантелями",ok:1,errs:["Круглая спина"],kind:"stand",cams:["front","side"],do:"8 повторов: таз назад, спина ровная, гантели скользят вдоль ног."},
+    {code:"h_db_row",st:"гантель + стул",name:"Тяга гантели одной рукой",ok:1,errs:[],kind:"bench",cams:["front","side"],dur:45,do:"Колено и ладонь на стуле. По 8 тяг каждой рукой: тянуть к поясу, спина ровная."},
+    {code:"h_russian_twist",st:"коврик, без веса",name:"Русский твист",ok:1,errs:[],kind:"floor",cams:["d45","side"],do:"6 медленных поворотов в каждую сторону, стопы на полу."},
+    {code:"h_side_bend",st:"1 гантель",name:"Наклоны в сторону стоя",ok:1,errs:[],kind:"stand",cams:["front","d45"],dur:45,do:"6 наклонов с гантелью в правой руке, потом 6 — в левой."},
+    {code:"h_hip_circles",st:"без снаряда, разминка",name:"Круги тазом",ok:1,errs:[],kind:"stand",cams:["front","d45"],cat:"other",do:"Руки на поясе, 5 кругов в каждую сторону."},
+    {code:"h_side_plank",st:"коврик, по желанию",name:"Боковая планка",ok:1,errs:[],kind:"floor",cams:["d45","side"],dur:45,do:"По 20 с на каждый бок: тело в одну линию."},
+    {code:"h_shoulder_tap",st:"коврик, по желанию",name:"Планка с касанием плеча",ok:1,errs:[],kind:"floor",cams:["d45","side"],do:"8 касаний плеча попеременно, таз неподвижен."}
+  ]},
   user: {title:"Правильно · «как пользователь»", sub:"3 правильных подхода, телефон стоит так, как его поставит обычный пользователь.", items:[
     ["u_squat","Приседание — правильно","Правильная техника",null,"front",null,"stand"],
     ["u_pushup","Отжимание — правильно","Правильная техника",null,"side",null,"floor"],
@@ -297,6 +319,34 @@ function norm(k,it){
     tags:two?["ERR1","ERR2"]:[(k==="user"||k==="ok6")?"OK":"ERR"]};
 }
 for(const k of Object.keys(SETS))SETS[k].items=SETS[k].items.map(it=>norm(k,it));
+/* 11.12 (Иван 11:39): на главной — 4 категории в этом порядке; внутри — порядок 61d, затем прежние наборы зала и дома.
+   Пункт помнит свой исходный набор (from): отметка «снято» из прежних наборов переносится. Одинаковые пункты (то же
+   упражнение и те же подходы) — один раз. */
+const SRC=["dom61d","gymB","gymA","gymG","gym"]; // источники категорий: дом 61d и все наборы зала
+const CATS=[["cat_machine","В тренажёрах"],["cat_equip","С инвентарём"],["cat_body","Свой вес"],["cat_other","Прочие"]];
+function catOf(it,k){
+  if(it.cat)return it.cat;
+  const t=(it.name+" "+(it.st||"")).toLowerCase();
+  if(/разминк|растяжк|круги тазом|мобилизац/.test(t))return "other";
+  if(/турник|брусь|подтягив/.test(t))return "body";
+  if(k==="gymB"||/блок|тренаж|бабочк|жим ногами|римск|рама|кроссовер/.test(t))return "machine";
+  if(/махи|сгибани[ея] рук|разгибание рук|гантел|штанг|гир|т-гриф|лэндмайн|скамь|молот|гоблет|блин|арнольд|гриф/.test(t))return "equip";
+  if(/турник|брусь|коврик|без снаряда|без веса|приседан|присед|отжим|выпад|планк|мост|скручиван|подъём корпуса|твист/.test(t))return "body";
+  return "other";
+}
+{
+  const order=SRC.filter(k=>SETS[k]);
+  const seen=new Map(),bucket={machine:[],equip:[],body:[],other:[]};
+  for(const k of order)for(const it of SETS[k].items){
+    const sig=(it.name.replace(/[«»"]/g,"").toLowerCase().trim())+"|"+it.errs.join("/");
+    if(seen.has(sig)){seen.get(sig).alias.push({set:k,code:it.code});continue} // то же упражнение и подходы: один пункт, отметки обоих
+    const row={alias:[]};seen.set(sig,row);
+    bucket[catOf(it,k)].push(Object.assign(row,{...it,from:k,st:(k==="dom61d"?"дом":"зал")+(it.st?" · "+it.st:"")}));
+  }
+  for(const k of SRC)if(SETS[k])SETS[k].hidden=true; // разложены по категориям; прежние домашние наборы — ниже, в «Прежних наборах»
+  const sub={machine:"Блоки, тренажёры, «бабочка», жим ногами, гиперэкстензия.",equip:"Гантели, штанга, гиря, скамья, Т-гриф.",body:"Без снаряда: на коврике, турник, брусья.",other:"Разминка, растяжка и всё остальное."};
+  for(const [key,title] of CATS){const c=key.slice(4);if(bucket[c].length)SETS[key]={title,sub:sub[c],items:bucket[c]};}
+}
 /* Одна строка «что делать» (7.12). Для ошибок без своей строки — общая: показать ошибку мягко. */
 const DO = {
   ok_squat:"8–10 приседов: бёдра до параллели, колени над стопами, спина ровно.",
@@ -328,6 +378,7 @@ function schemeBox(it,kind){const K=KIND[kind];
   return scheme(viewsOf(it),kind,link?link.role:null)+`<div class="small">Телефон ${K.orient==="portrait"?"вертикально":"горизонтально"} · ${K.height.split(" (")[0]} · ${K.dist.split(" (")[0]}</div>`}
 function viewsOf(it){ // всегда два телефона: спереди (или 45°) и сбоку; в связке — роли этого и второго
   if(link&&!it.gym){const other=(peer&&peer.role&&peer.role!==link.role)?peer.role:(link.role==="side"?"front":"side");return [link.role,other]}
+  if(it.cams)return it.cams; // 11.12 (61d): свои ракурсы пункта
   if(it.gym)return ["d45","side"];const v=it.views;return [v.includes("d45")?"d45":"front","side"];
 }
 const KIND = {
@@ -345,6 +396,7 @@ const S = {dur:35, lead:10, rest:15, voice:1, aspect:"34", cam:null, copy:"0", a
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 Object.assign(S, store.get("eyveo_shoot_s",{}));
 let done = store.get("eyveo_shoot_done",{});
+for(const [key] of CATS)(SETS[key]?.items||[]).forEach(it=>{if([{set:it.from,code:it.code}].concat(it.alias).some(a=>done[a.set+":"+a.code]))done[key+":"+it.code]=1});
 const $ = id => document.getElementById(id);
 function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -370,15 +422,18 @@ function renderHome(){
   const add=(key,title,sub,count)=>{const d=document.createElement("div");d.className="item";
     d.innerHTML=`<div class="n">${count}</div><div class="t">${title}<small>${sub}</small></div>`;
     d.onclick=()=>key==="free"?show("free"):openSet(key);box.appendChild(d)};
-  for(const k of Object.keys(SETS)){if(SETS[k].hidden&&!SHOW_DRAFT)continue;const s=SETS[k],n=s.items.filter(i=>done[k+":"+i.code]).length;
-    add(k,s.title,`Снято ${n} из ${s.items.length}`,n===s.items.length?"✓":s.items.length)}
+  const cats=CATS.map(c=>c[0]).filter(k=>SETS[k]),rest=Object.keys(SETS).filter(k=>!cats.includes(k)&&!SETS[k].hidden);
+  const one=k=>{const s=SETS[k],n=s.items.filter(i=>done[k+":"+i.code]).length;
+    add(k,s.title,(s.sub&&cats.includes(k)?s.sub+" ":"")+`Снято ${n} из ${s.items.length}`,n===s.items.length?"✓":s.items.length)};
+  cats.forEach(one);
+  if(rest.length){const h=document.createElement("h2");h.textContent="Прежние наборы";box.appendChild(h);rest.forEach(one)}
   add("free","Образец для анимации","Правильная техника для эталонов: любое упражнение; лучше двумя телефонами","+");
   renderLinkInfo();renderHero();
 }
 // Главная кнопка: текущий набор (последний открытый, иначе «Правильно · уровень 2») и следующее неснятое упражнение
 function nextUndone(k,after=-1){const it=SETS[k].items;for(let n=1;n<=it.length;n++){const i=(after+n)%it.length;if(!done[k+":"+it[i].code])return i}return -1}
 function renderHero(){
-  const k=store.get("eyveo_shoot_cur","ok6"),set=SETS[k]||SETS.ok6,key=SETS[k]?k:"ok6",i=nextUndone(key),n=set.items.filter(x=>done[key+":"+x.code]).length,h=$("hero");
+  const k0=store.get("eyveo_shoot_cur","cat_machine"),k=(SETS[k0]&&!SETS[k0].hidden)?k0:CATS.map(c=>c[0]).find(c=>SETS[c]),set=SETS[k],key=k,i=nextUndone(key),n=set.items.filter(x=>done[key+":"+x.code]).length,h=$("hero");
   if(i<0){h.innerHTML=`<div class="lbl">${set.title}</div><div class="ttl ok">Набор снят полностью ✓</div><div class="do">Выбери другой набор ниже.</div>`;return}
   const it=set.items[i],j=jobFromItem(key,i);
   h.innerHTML=`<div class="lbl">${set.title} · снято ${n} из ${set.items.length}</div><div class="prog"><i style="width:${100*n/set.items.length}%"></i></div>
@@ -442,7 +497,8 @@ async function syncDone(){
   if(!user)return;let r;try{r=await sb.rpc("shoot_done")}catch(e){return}if(r.error||!r.data)return;
   const names=r.data.map(x=>x.fname);let ch=false;
   for(const k of Object.keys(SETS))SETS[k].items.forEach(it=>{
-    const ok=it.tags.every(t=>{const re=new RegExp("^"+k+"_\\d\\d_"+it.code+"_"+t+"_");return names.some(n=>re.test(n))});
+    const al=[{set:k,code:it.code}].concat(it.from?[{set:it.from,code:it.code}]:[],it.alias||[]);
+    const ok=al.some(a=>it.tags.every(t=>{const re=new RegExp("^"+a.set+"_\\d\\d_"+a.code+"_"+t+"_");return names.some(n=>re.test(n))}));
     if(ok&&!done[k+":"+it.code]){done[k+":"+it.code]=1;ch=true}});
   if(ch){store.set("eyveo_shoot_done",done);if($("home").classList.contains("on"))renderHome();else if($("list").classList.contains("on")&&curSet)openSet(curSet)}
 }
