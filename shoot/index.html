@@ -349,6 +349,35 @@ function catOf(it,k){
   const sub={machine:"Блоки, тренажёры, «бабочка», жим ногами, гиперэкстензия.",equip:"Гантели, штанга, гиря, скамья, Т-гриф.",body:"Без снаряда: на коврике, турник, брусья.",other:"Разминка, растяжка и всё остальное."};
   for(const [key,title] of CATS){const c=key.slice(4);if(bucket[c].length)SETS[key]={title,sub:sub[c],items:bucket[c]};}
 }
+/* 14.12 (Иван 13.12, SHOOTTEST: «бо́льшую часть я уже снимал»): сверка списка с тем, что уже снято раньше под другими
+   кодами — файлы проекта (shoot-raw, 6.12–13.12: наборы «Ошибки · Дома», «Переснять», «Правильно», «В зале» А/Г, gym2)
+   и опись видео 3.12 из зала (claude/57). Тот же упражнение и тот же подход (правильно / та же ошибка) = снято.
+   Полностью снятые — отметка «снято»; частично снятые — в очереди остаются только недостающие подходы. Отчёт — claude/81v. */
+const SHOT_BEFORE={ // код пункта категории → подходы, снятые раньше (источник)
+  h_goblet:["OK"],            // ok6_02 ok_goblet OK (9.12)
+  h_lat_raise:["OK","ERR1"],  // gymA_02 g_lat_raise OK + раскачка; redo_05 (7.12)
+  h_db_row:["OK"],            // gymG_03 v_db_row OK (9.12; тяга одной рукой с упором)
+  h_side_bend:["OK"],         // gymG_09 v_side_bend OK (9.12)
+  g_curl:["OK","ERR1","ERR2"],// gymG_07 v_curl OK; redo_06 раскачка; redo_07 и v_curl ERR1 «локти вперёд»
+  g_hammer:["OK"],            // gymG_08 v_hammer OK
+  g_db_bench:["OK","ERR1","ERR2"], // gymG_01 OK; gym2_01 «локти 90°», «неполная амплитуда» (7.12)
+  g_bench:["OK","ERR1","ERR2"],    // gymG_02 OK; gym2_02 «таз отрывается», «неполная амплитуда» (7.12)
+  g_db_row:["ERR1","ERR2"],   // home_11 row «круглая спина», «корпус рывком» (7.12)
+  g_cable_row:["ERR1","ERR2"],// gym2_04 «раскачка», «круглая спина» (7.12) — осталось «правильно»
+  g_fly:["OK"],               // зал 3.12: IMG_4144 + VID_142815, два ракурса (claude/57) — осталась ошибка «рывком»
+  sumo_kb:["ERR2"],           // redo_01 «корпус вперёд» (7.12) — осталась «колени внутрь»
+};
+// тот же пункт под двумя кодами (одно упражнение, тот же подход «правильно») — оставить один, отметка любого засчитывается
+const DUP={v_tbar:"g_tbar"};
+for(const [key] of CATS)if(SETS[key]){const its=SETS[key].items;for(const [d,m] of Object.entries(DUP)){const i=its.findIndex(x=>x.code===d),j=its.find(x=>x.code===m);
+  if(i>=0&&j){j.alias=(j.alias||[]).concat([{set:its[i].from,code:d}],its[i].alias||[]);its.splice(i,1)}}}
+for(const [key] of CATS)(SETS[key]?.items||[]).forEach(it=>{
+  const have=SHOT_BEFORE[it.code];if(!have)return;
+  const keep=it.tags.map((t,i)=>have.includes(t)?-1:i).filter(i=>i>=0);
+  if(!keep.length){it.before="all";return}
+  it.before=it.tags.filter(t=>have.includes(t));
+  for(const f of ["errs","tags","views","durs"])if(Array.isArray(it[f]))it[f]=keep.map(i=>it[f][i]);
+});
 /* Одна строка «что делать» (7.12). Для ошибок без своей строки — общая: показать ошибку мягко. */
 const DO = {
   ok_squat:"8–10 приседов: бёдра до параллели, колени над стопами, спина ровно.",
@@ -398,6 +427,7 @@ const S = {dur:35, lead:10, rest:15, voice:1, aspect:"34", cam:null, copy:"0", a
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 Object.assign(S, store.get("eyveo_shoot_s",{}));
 let done = store.get("eyveo_shoot_done",{});
+for(const [key] of CATS)(SETS[key]?.items||[]).forEach(it=>{if(it.before==="all")done[key+":"+it.code]=1}); // 14.12: снято раньше
 for(const [key] of CATS)(SETS[key]?.items||[]).forEach(it=>{if([{set:it.from,code:it.code}].concat(it.alias).some(a=>done[a.set+":"+a.code]))done[key+":"+it.code]=1});
 const $ = id => document.getElementById(id);
 function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
@@ -449,7 +479,7 @@ function openSet(k){
   const box=$("items");box.innerHTML="";let n=0;
   s.items.forEach((it,i)=>{const id=k+":"+it.code,ok=!!done[id];if(ok)n++;
     const d=document.createElement("div");d.className="item"+(ok?" done":"");
-    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="sc">${scheme(viewsOf(it),it.kind,null)}</div><div class="t">${it.name}${it.st?` <small style="display:inline">· ${it.st}</small>`:""}<small>${it.errs.length>1?it.errs.map((e,n)=>`${n+1}) ${e}`).join(" · "):it.errs[0]}</small><span class="do">${doLine(jobFromItem(k,i))}</span></div>`;
+    d.innerHTML=`<div class="n">${ok?"✓":i+1}</div><div class="sc">${scheme(viewsOf(it),it.kind,null)}</div><div class="t">${it.name}${it.st?` <small style="display:inline">· ${it.st}</small>`:""}<small>${it.errs.length>1?it.errs.map((e,n)=>`${n+1}) ${e}`).join(" · "):it.errs[0]}</small>${Array.isArray(it.before)?`<small>Раньше уже снято: ${it.before.map(t=>t==="OK"?"правильно":"ошибка").join(", ")} — осталось только это</small>`:""}<span class="do">${doLine(jobFromItem(k,i))}</span></div>`;
     d.onclick=()=>startJob(jobFromItem(k,i));
     box.appendChild(d)});
   $("lProg").style.width=(100*n/s.items.length)+"%";$("lCount").textContent=`Снято ${n} из ${s.items.length} · осталось ${s.items.length-n}`;
@@ -657,6 +687,16 @@ async function startMotion(){if(motionOn)return;motionOn=true;
   try{if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}
   window.addEventListener("devicemotion",onMotion)}
 function stopMotion(){motionOn=false;window.removeEventListener("devicemotion",onMotion);grav=null;gHist.length=0;lvIn=false}
+// 14.12 (Иван 13.12, SHOOTTEST): как телефон стоит НА САМОМ ДЕЛЕ. Раньше брали стороны видеокадра (W>H), а их задаёт
+// запрос камеры (мы сами просим вертикальный или горизонтальный кадр) и поворот экрана — поэтому при выключенном
+// автоповороте или «не том» кадре приложение путало вертикально и горизонтально. Теперь — по датчику силы тяжести
+// (оси телефона, от поворота экрана не зависят); телефон лежит плашмя → по ориентации экрана; нет ничего → по кадру.
+function physOrient(W,H){
+  if(grav){const {x,y,z}=grav;if(Math.hypot(x,y)>Math.abs(z)*0.5)return Math.abs(y)>=Math.abs(x)?"portrait":"landscape"}
+  const t=screen.orientation&&screen.orientation.type;if(t)return t.startsWith("portrait")?"portrait":"landscape";
+  if(typeof window.orientation==="number")return Math.abs(window.orientation)===90?"landscape":"portrait";
+  return W>H?"landscape":"portrait";
+}
 function levelState(){
   if(!grav)return null;const {x,y,z}=grav,n=Math.hypot(x,y,z)||1;
   const pitch=Math.asin(Math.max(-1,Math.min(1,z/n)))*180/Math.PI;
@@ -699,9 +739,9 @@ function poseTick(){
 // значения — доли кадра (0..1)
 const sizeHist=[];
 function evalFrame(people,W,H){
-  const want=orientWanted(),land=W>H,K=KIND[job.kind];
+  const want=orientWanted(),K=KIND[job.kind];
   const lv=levelState();
-  const out={orient:(want==="landscape")===land,level:lv?lv.ok:null,lv,people:people.length,light:lightOf($("v"))};
+  const out={orient:physOrient(W,H)===want,level:lv?lv.ok:null,lv,people:people.length,light:lightOf($("v"))};
   if(people.length!==1){out.person=false;return out}
   const p=people[0],vis=i=>(p[i]?.visibility??1)>0.5;
   out.person=true;
