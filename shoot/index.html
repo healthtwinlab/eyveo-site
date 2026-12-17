@@ -190,6 +190,22 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
 /* [код, упражнение, ошибка 1, ошибка 2, ракурс 1, ракурс 2, положение, (секунд)]
    ракурс: front | side | d45; положение: stand | floor */
 const SETS = {
+  /* 17.12 (Иван 09:41/09:55, claude/90): съёмка в зале сегодня. Приоритет: CUES3D-пилот (1–3), потом правила EVision+ ур. 2 (4–8).
+     Новые коды c_* — отдельно от прежних наборов (отметки «снято» не смешиваются). */
+  gym1712: {top:1, title:"В зале · 17.12", sub:"≈ 60 мин. СНАЧАЛА 1–3 (подсказки в 3D: правильно + ошибки), дальше — сколько успеешь. Телефон 1 — сбоку 90° на уровне таза, 2,5–3 м; телефон 2 — как в подсказке. Лёгкий вес; ошибку показывай мягко, при боли — стоп. Хлопок перед каждым подходом.", items:[
+    {code:"c_bench",st:"скамья + штанга · 3D-подсказки",name:"Жим штанги лёжа",ok:1,errs:["Локти разведены в стороны (~90°)","Таз отрывается от скамьи","Гриф не опускается до груди"],kind:"bench",cams:["side","d45"],do:"Телефон 2 — со стороны ног под 45°, на высоте скамьи. Пустой гриф или лёгкий вес, 6 медленных повторов; ошибку — 4 повтора. В конце — 2 фото кисти на грифе крупно (спереди и сбоку, 30–40 см, рабочий хват, без лица) — для библиотеки хватов."},
+    {code:"c_squat",st:"рама/стойки + штанга · 3D-подсказки",name:"Присед со штангой",ok:1,errs:["Колени внутрь","Неглубоко (выше параллели)","Корпус падает вперёд"],kind:"stand",cams:["side","front"],do:"Телефон 2 — прямо спереди, 3 м, на высоте таза; рама не должна закрывать ноги. Пустой гриф, 6 повторов."},
+    {code:"c_lat_pull",st:"верхний блок · 3D-подсказки",name:"Тяга верхнего блока",ok:1,errs:["Раскачка корпусом назад","Плечи к ушам","Неполная амплитуда"],kind:"seat",cams:["side","d45"],do:"Телефон 2 — спереди-сбоку 45°, тело и гриф целиком в кадре. Лёгкий вес, 8 повторов к груди. В конце — 2 фото кисти на рукояти крупно (спереди и сбоку, 30–40 см, без лица)."},
+    {code:"c_rdl",st:"штанга",name:"Румынская тяга со штангой",ok:1,errs:["Круглая спина","Гриф далеко от ног"],kind:"stand",cams:["side","d45"],do:"Пустой гриф, 6 повторов: спина прямая, гриф скользит по ногам и опускается ДО СЕРЕДИНЫ ГОЛЕНИ (не только до колена) — нужно для анимации."},
+    {code:"c_ohp_seat",st:"скамья + гантели",name:"Жим гантелей сидя",ok:1,errs:["Плечи к ушам","Прогиб в пояснице"],kind:"seat",cams:["side","front"],do:"Телефон 2 — прямо спереди. Лёгкие гантели, 8 повторов."},
+    {code:"c_cable_row",st:"нижний блок",name:"Тяга нижнего блока сидя",ok:1,errs:[],kind:"seat",cams:["side","d45"],do:"Только «правильно» (ошибки сняты 7.12): 8 повторов, спина прямая, лопатки сводятся."},
+    {code:"c_bb_curl",st:"штанга",name:"Сгибание рук со штангой",ok:1,errs:["Раскачка корпусом","Локти уходят вперёд"],kind:"stand",cams:["side","d45"],do:"Лёгкий гриф, 8 повторов: локти прижаты, корпус неподвижен."},
+    {code:"c_pullup_wide",st:"турник · для анимации",name:"Подтягивания широким хватом",ok:1,errs:[],kind:"stand",cams:["side","front"],do:"Только «правильно»: хват ШИРОКО — 1,6–1,8 ширины плеч, 3–5 медленных повторов (можно с резинкой). Телефон 2 — прямо спереди, тело целиком в кадре."},
+    {code:"c_tbar_ok",st:"Т-гриф · для анимации",name:"Тяга Т-грифа стоя",ok:1,errs:[],kind:"stand",cams:["side","d45"],do:"Только «правильно»: корпус неподвижен, 5 медленных повторов."},
+    {code:"c_wrist_curl",st:"штанга + скамья · для анимации",name:"Сгибание и разгибание запястий со штангой",ok:1,errs:[],kind:"seat",cams:["side","front"],do:"Сидя, предплечья на бёдрах, стопы симметрично: 5 сгибаний ладонями вверх, затем 5 разгибаний ладонями вниз."},
+    {code:"c_side_bend",st:"гантель · для анимации",name:"Наклоны в сторону с гантелью",ok:1,errs:[],kind:"stand",cams:["front","d45"],do:"Гантель в одной руке, 5 медленных наклонов в каждую сторону, корпус не скручивать. Телефон 1 — прямо спереди."},
+    {code:"c_leg_press",st:"жим ногами",name:"Жим ногами",ok:1,errs:["Колени внутрь"],p2:{1:"front"},kind:"bench",cams:["side","d45"],do:"Только если тренажёр не закрывает тело. Перед «колени внутрь» телефон 2 — прямо спереди."}
+  ]},
   home: {title:"Ошибки · Дома", sub:"≈15 мин. Лёгкий вес или без веса. Ошибку показывай мягко, при боли — стоп.", items:[
     ["squat","Приседание","Колени внутрь","Неглубоко","front","side","stand"],
     ["goblet","Гоблет-присед","Колени внутрь","Корпус падает вперёд","front","side","stand"],
@@ -454,9 +470,10 @@ function renderHome(){
   const add=(key,title,sub,count)=>{const d=document.createElement("div");d.className="item";
     d.innerHTML=`<div class="n">${count}</div><div class="t">${title}<small>${sub}</small></div>`;
     d.onclick=()=>key==="free"?show("free"):openSet(key);box.appendChild(d)};
-  const cats=CATS.map(c=>c[0]).filter(k=>SETS[k]),rest=Object.keys(SETS).filter(k=>!cats.includes(k)&&!SETS[k].hidden);
+  const tops=Object.keys(SETS).filter(k=>SETS[k].top),cats=CATS.map(c=>c[0]).filter(k=>SETS[k]),rest=Object.keys(SETS).filter(k=>!cats.includes(k)&&!SETS[k].hidden&&!SETS[k].top);
   const one=k=>{const s=SETS[k],n=s.items.filter(i=>done[k+":"+i.code]).length;
     add(k,s.title,(s.sub&&cats.includes(k)?s.sub+" ":"")+`Снято ${n} из ${s.items.length}`,n===s.items.length?"✓":s.items.length)};
+  tops.forEach(k=>{const s=SETS[k],n=s.items.filter(i=>done[k+":"+i.code]).length;add(k,"⭐ "+s.title,s.sub+" "+`Снято ${n} из ${s.items.length}`,n===s.items.length?"✓":s.items.length)}); // 17.12: съёмка дня — первой
   cats.forEach(one);
   if(rest.length){const h=document.createElement("h2");h.textContent="Прежние наборы";box.appendChild(h);rest.forEach(one)}
   add("free","Образец для анимации","Правильная техника для эталонов: любое упражнение; лучше двумя телефонами","+");
@@ -465,7 +482,7 @@ function renderHome(){
 // Главная кнопка: текущий набор (последний открытый, иначе «Правильно · уровень 2») и следующее неснятое упражнение
 function nextUndone(k,after=-1){const it=SETS[k].items;for(let n=1;n<=it.length;n++){const i=(after+n)%it.length;if(!done[k+":"+it[i].code])return i}return -1}
 function renderHero(){
-  const k0=store.get("eyveo_shoot_cur","cat_machine"),k=(SETS[k0]&&!SETS[k0].hidden)?k0:CATS.map(c=>c[0]).find(c=>SETS[c]),set=SETS[k],key=k,i=nextUndone(key),n=set.items.filter(x=>done[key+":"+x.code]).length,h=$("hero");
+  const k0=Object.keys(SETS).find(x=>SETS[x].top&&nextUndone(x)>=0)||store.get("eyveo_shoot_cur","cat_machine"),k=(SETS[k0]&&!SETS[k0].hidden)?k0:CATS.map(c=>c[0]).find(c=>SETS[c]),set=SETS[k],key=k,i=nextUndone(key),n=set.items.filter(x=>done[key+":"+x.code]).length,h=$("hero");
   if(i<0){h.innerHTML=`<div class="lbl">${set.title}</div><div class="ttl ok">Набор снят полностью ✓</div><div class="do">Выбери другой набор ниже.</div>`;return}
   const it=set.items[i],j=jobFromItem(key,i);
   h.innerHTML=`<div class="lbl">${set.title} · снято ${n} из ${set.items.length}</div><div class="prog"><i style="width:${100*n/set.items.length}%"></i></div>
