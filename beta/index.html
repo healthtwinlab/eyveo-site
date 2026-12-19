@@ -29,6 +29,9 @@
 .beta button.btn{width:100%;justify-content:center;font-size:17px;padding:18px 22px;cursor:pointer}
 .beta .dp{color:var(--muted);font-size:13.5px;text-align:center;margin:10px 0 4px}
 .beta .doi{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 6px}
+.beta .cf{text-align:center;padding:28px 20px}
+.beta .cf .btn{font-size:19px;padding:16px 30px;margin-top:10px;width:100%;max-width:360px}
+.beta .cf h2{font-size:24px;margin:0 0 8px}
 </style></head>
 <body>
 <header class="nav"><div class="wrap">
@@ -39,7 +42,7 @@
 <section class="beta" lang="de" data-l="de">
 <h1>Beta-Test: <span>jetzt vormerken</span></h1>
 <div class="msg" data-msg hidden></div>
-<form class="card" data-confirm method="post" hidden><p>Bitte bestätige deine E-Mail-Adresse.</p><button class="btn" type="submit">Anmeldung bestätigen</button></form>
+<form class="card cf" data-confirm method="post" hidden><input type="hidden" name="confirm" value=""><h2>Noch ein Klick – fast geschafft!</h2><p>Bitte bestätige deine E-Mail-Adresse.</p><button class="btn" type="submit">Anmeldung jetzt bestätigen</button><p class="doi">Du bestätigst deine Anmeldung zum EYVEO-Beta-Test (Einladung per E-Mail). Abmeldung jederzeit. <a href="/datenschutz">Datenschutz</a></p></form>
 <p class="lead" data-lead>Die EYVEO-Beta startet, sobald die App bereit ist. Die Plätze sind begrenzt; wir laden schrittweise ein. Trag dich ein – wir schreiben dir, wenn es losgeht.</p>
 
 <form class="card" data-form method="post" action="https://znkqenpntptzgcbocide.supabase.co/functions/v1/beta-signup">
@@ -59,7 +62,7 @@
 <section class="beta" lang="en" data-l="en">
 <h1>Beta test: <span>sign up now</span></h1>
 <div class="msg" data-msg hidden></div>
-<form class="card" data-confirm method="post" hidden><p>Please confirm your email address.</p><button class="btn" type="submit">Confirm sign-up</button></form>
+<form class="card cf" data-confirm method="post" hidden><input type="hidden" name="confirm" value=""><h2>One more click – almost done!</h2><p>Please confirm your email address.</p><button class="btn" type="submit">Confirm sign-up now</button><p class="doi">You confirm your sign-up for the EYVEO beta test (invitation by e-mail). Unsubscribe anytime. <a href="/privacy">Privacy</a></p></form>
 <p class="lead" data-lead>The EYVEO beta starts as soon as the app is ready. Places are limited; we invite people step by step. Sign up – we will email you when it starts.</p>
 
 <form class="card" data-form method="post" action="https://znkqenpntptzgcbocide.supabase.co/functions/v1/beta-signup">
@@ -79,10 +82,10 @@
 <section class="beta" lang="ru" data-l="ru">
 <h1>Записаться <span>на бета-тест</span></h1>
 <div class="msg" data-msg hidden></div>
-<form class="card" data-confirm method="post" hidden><p>Подтвердите, пожалуйста, Ваш e-mail.</p><button class="btn" type="submit">Подтвердить запись</button></form>
+<form class="card cf" data-confirm method="post" hidden><input type="hidden" name="confirm" value=""><h2>Ещё один клик — почти готово!</h2><p>Подтвердите, пожалуйста, Ваш e-mail.</p><button class="btn" type="submit">Подтвердить запись</button><p class="doi">Вы подтверждаете запись в бета-тест EYVEO (приглашение по e-mail). Отписаться можно в любой момент. <a href="/privacy">Конфиденциальность</a></p></form>
 <p class="lead" data-lead>Бета ещё не открыта. Оставьте e-mail — мы напишем, когда появятся места. Тест бесплатный, платёжные данные не нужны. Мест ограниченное количество; запись не гарантирует участие.</p>
 <div class="card"><h2>Что можно попробовать</h2><ul><li>AI-тренер в чате (текст, фото, голос)</li><li>подсказки по технике через камеру телефона (EVision+)</li><li>3D-видео упражнений</li><li>оценка блюда по фото (приблизительно)</li><li>состав добавок по фото этикетки</li><li>Chef+ — идеи блюд из того, что есть дома</li></ul></div>
-<div class="card"><h2>Что нужно</h2><ul><li>телефон на Android 8 или новее (iPhone — позже, через TestFlight)</li><li>почта Google, под которой Вы вошли в Google Play на телефоне</li><li>10–15 минут в день в течение 1–2 недель</li><li>возраст от 18 лет</li><li>принять Условия бета-теста в приложении (<a href="/agb">eyveo.app/agb</a>)</li></ul><p>Интерфейс: немецкий, английский, русский.</p></div>
+<div class="card"><h2>Что нужно</h2><ul><li>телефон на Android 8 или новее (iPhone — бета через TestFlight, по приглашению)</li><li>почта Google, под которой Вы вошли в Google Play на телефоне</li><li>10–15 минут в день в течение 1–2 недель</li><li>возраст от 18 лет</li><li>принять Условия бета-теста в приложении (<a href="/agb">eyveo.app/agb</a>)</li></ul><p>Интерфейс: немецкий, английский, русский.</p></div>
 <form class="card" data-form method="post" action="https://znkqenpntptzgcbocide.supabase.co/functions/v1/beta-signup">
 <input type="hidden" name="lang" value="ru"><input type="hidden" name="von" value="">
 <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -100,10 +103,10 @@
 <section class="beta" lang="uk" data-l="uk">
 <h1>Записатися <span>на бета-тест</span></h1>
 <div class="msg" data-msg hidden></div>
-<form class="card" data-confirm method="post" hidden><p>Підтвердіть, будь ласка, Ваш e-mail.</p><button class="btn" type="submit">Підтвердити запис</button></form>
+<form class="card cf" data-confirm method="post" hidden><input type="hidden" name="confirm" value=""><h2>Ще один клік — майже готово!</h2><p>Підтвердіть, будь ласка, Ваш e-mail.</p><button class="btn" type="submit">Підтвердити запис</button><p class="doi">Ви підтверджуєте запис до бета-тесту EYVEO (запрошення на e-mail). Відписатися можна будь-коли. <a href="/privacy">Конфіденційність</a></p></form>
 <p class="lead" data-lead>Бета ще не відкрита. Залиште e-mail — ми напишемо, коли з’являться місця. Тест безкоштовний, платіжні дані не потрібні. Кількість місць обмежена; запис не гарантує участі.</p>
 <div class="card"><h2>Що можна спробувати</h2><ul><li>AI-тренер у чаті (текст, фото, голос)</li><li>підказки щодо техніки через камеру телефона (EVision+)</li><li>3D-відео вправ</li><li>оцінка страви за фото (приблизно)</li><li>склад добавок за фото етикетки</li><li>Chef+ — ідеї страв із того, що є вдома</li></ul></div>
-<div class="card"><h2>Що потрібно</h2><ul><li>телефон на Android 8 або новішому (iPhone — пізніше, через TestFlight)</li><li>пошта Google, під якою Ви увійшли в Google Play на телефоні</li><li>10–15 хвилин на день протягом 1–2 тижнів</li><li>вік від 18 років</li><li>прийняти Умови бета-тесту в застосунку (<a href="/agb">eyveo.app/agb</a>)</li></ul><p>Інтерфейс: німецька, англійська, російська.</p></div>
+<div class="card"><h2>Що потрібно</h2><ul><li>телефон на Android 8 або новішому (iPhone — бета через TestFlight, за запрошенням)</li><li>пошта Google, під якою Ви увійшли в Google Play на телефоні</li><li>10–15 хвилин на день протягом 1–2 тижнів</li><li>вік від 18 років</li><li>прийняти Умови бета-тесту в застосунку (<a href="/agb">eyveo.app/agb</a>)</li></ul><p>Інтерфейс: німецька, англійська, російська.</p></div>
 <form class="card" data-form method="post" action="https://znkqenpntptzgcbocide.supabase.co/functions/v1/beta-signup">
 <input type="hidden" name="lang" value="uk"><input type="hidden" name="von" value="">
 <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -141,13 +144,19 @@
   var l=['de','en','ru','uk'].indexOf(q.get('l'))>=0?q.get('l'):h==='ua'?'uk':['de','en','ru'].indexOf(h)>=0?h:['en','ru','uk'].indexOf(b)>=0?b:'de';
   var von=(q.get('von')||'').toLowerCase();
   if(/^[a-z0-9_-]{1,32}$/.test(von)){ var vs=document.querySelectorAll('input[name=von]'); for(var v=0;v<vs.length;v++) vs[v].value=von; }
-  var st=q.get('vormerken');
+  var st=q.get('vormerken'), cf=null;
   if(st){
     var s=document.querySelector('.beta[data-l="'+l+'"]'), m=s.querySelector('[data-msg]'), f=s.querySelector('[data-form]'), c=s.querySelector('[data-confirm]'), ld=s.querySelector('[data-lead]');
-    if(st==='bestaetigen'&&/^[0-9a-f]{48}$/.test(q.get('t')||'')){ c.action=EP+'?confirm='+q.get('t'); c.hidden=false; f.hidden=true; ld.hidden=true; }
+    if(st==='bestaetigen'&&/^[0-9a-f]{48}$/.test(q.get('t')||'')){
+      // 17.12 (A95): кнопка подтверждения — во всех языках (переключение языка не возвращает форму записи), токен ещё и скрытым полем
+      for(var z=0;z<secs.length;z++){ var cz=secs[z].querySelector('[data-confirm]'), fz=secs[z].querySelector('[data-form]'), lz=secs[z].querySelector('[data-lead]');
+        cz.action=EP+'?confirm='+q.get('t'); var hi=cz.querySelector('input[name=confirm]'); if(hi) hi.value=q.get('t'); cz.hidden=false; fz.hidden=true; if(lz) lz.hidden=true; }
+      cf=c;
+    }
     else if(M[l][st]){ m.textContent=M[l][st]; m.hidden=false; if(st!=='fehler'){ f.hidden=true; ld.hidden=true; } }
   }
   set(l);
+  if(cf) cf.scrollIntoView({block:'center'}); // после показа нужного языка
   for(var k=0;k<btns.length;k++) btns[k].addEventListener('click',function(){set(this.getAttribute('data-set'))});
 })();
 </script>
